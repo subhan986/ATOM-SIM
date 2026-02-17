@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'QuantumOrbitals 3D',
-  description: 'Interactive 3D visualization of atomic electron orbitals based on quantum mechanics.',
+  title: 'Interactive Quantum Simulation',
+  description: 'Interactive 3D visualization of atomic electron orbitals and wave-particle duality.',
 };
 
 export default function RootLayout({

@@ -17,8 +17,9 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Controls } from '@/components/controls';
 import { Explanation } from '@/components/explanation';
-import { Atom } from 'lucide-react';
+import { Atom, Bot, Waves } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const QuantumViewer = dynamic(() => import('@/components/quantum-viewer'), {
   ssr: false,
@@ -38,6 +39,8 @@ export default function Home() {
   const [m, setM] = useState(0);
   const [bohrView, setBohrView] = useState(false);
   const [density, setDensity] = useState(75000);
+  const [particleType, setParticleType] = useState<'orbital' | 'wave'>('orbital');
+  const [wavelength, setWavelength] = useState(10);
 
   const handleNChange = (newNStr: string) => {
     const newN = parseInt(newNStr);
@@ -84,11 +87,35 @@ export default function Home() {
               onMChange={handleMChange}
               onBohrViewChange={setBohrView}
               onDensityChange={setDensity}
+              particleType={particleType}
+              onParticleTypeChange={setParticleType}
+              wavelength={wavelength}
+              onWavelengthChange={setWavelength}
             />
           </SidebarGroup>
           <Separator />
           <SidebarGroup>
-            <Explanation n={n} l={l} m={m} />
+            {particleType === 'orbital' ? (
+              <Explanation n={n} l={l} m={m} />
+            ) : (
+              <Card>
+                  <CardHeader>
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                          <Waves size={20} />
+                          Wave-Particle Duality
+                      </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                          This simulation visualizes a fundamental concept of quantum mechanics: wave-particle duality. It shows that particles, like electrons, don't just exist as tiny balls, but also behave as waves of probability.
+                          <br /><br />
+                          The moving "wave packet" represents the particle. The height of the wave at any point corresponds to the probability of finding the particle at that location.
+                          <br /><br />
+                          The <strong>de Broglie wavelength</strong> slider changes the shape of the wave. A shorter wavelength corresponds to a particle with higher momentum (moving faster).
+                      </p>
+                  </CardContent>
+              </Card>
+            )}
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
@@ -101,7 +128,7 @@ export default function Home() {
         <header className="flex items-center justify-between p-2 border-b">
            <SidebarTrigger />
           <h1 className="text-xl font-semibold tracking-tight">
-            Interactive Atomic Simulation
+            Interactive Quantum Simulation
           </h1>
           <div className="w-9"></div>
         </header>
@@ -111,7 +138,9 @@ export default function Home() {
           m={m}
           bohrView={bohrView}
           density={density}
-          key={`${n}-${l}-${m}-${density}-${bohrView}`}
+          particleType={particleType}
+          wavelength={wavelength}
+          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}`}
         />
       </SidebarInset>
     </SidebarProvider>
