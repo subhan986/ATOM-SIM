@@ -44,7 +44,6 @@ const QuantumViewer = ({
 
     const currentMount = mountRef.current;
     let animationFrameId: number;
-    let orbitalGroup: THREE.Group | null = null;
 
     // Scene
     const scene = new THREE.Scene();
@@ -73,6 +72,9 @@ const QuantumViewer = ({
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
 
+    let bohrElectron: THREE.Mesh | null = null;
+    let bohrOrbitCurve: THREE.EllipseCurve | null = null;
+
     if (particleType === 'orbital') {
       camera.position.z = 15;
 
@@ -83,14 +85,14 @@ const QuantumViewer = ({
       scene.add(nucleus);
 
       // Orbital Points
-      orbitalGroup = new THREE.Group();
+      const orbitalGroup = new THREE.Group();
       if (orbitalData.length > 0) {
         const points = orbitalData.map((d) => d.point);
         const values = orbitalData.map((d) => d.value);
 
-        const colorLut = new Lut('viridis', 512);
+        const colorLut = new Lut('plasma', 512);
         const maxValue = Math.max(...values);
-        colorLut.setMax((maxValue > 0 ? maxValue : 1) / colorScale);
+        colorLut.setMax((maxValue > 0 ? maxValue : 1) / (colorScale * 2.5) );
         colorLut.setMin(0);
 
         const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -131,6 +133,16 @@ const QuantumViewer = ({
         });
         const bohrOrbit = new THREE.LineLoop(bohrGeom, bohrMat);
         bohrGroup.add(bohrOrbit);
+        
+        const a0 = 1;
+        const orbitalScale = 3.0;
+        const radius = n * n * a0 * orbitalScale;
+        bohrOrbitCurve = new THREE.EllipseCurve(0, 0, radius, radius, 0, 2 * Math.PI, false, 0);
+        
+        const electronGeom = new THREE.SphereGeometry(0.2, 16, 16);
+        const electronMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+        bohrElectron = new THREE.Mesh(electronGeom, electronMat);
+        bohrGroup.add(bohrElectron);
       }
       scene.add(bohrGroup);
     } else if (particleType === 'wave') {
@@ -155,44 +167,45 @@ const QuantumViewer = ({
         waveMesh.geometry.attributes.position as THREE.BufferAttribute;
       const colors = new Float32Array(positions.count * 3);
       waveGridGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-      const clock = new THREE.Clock();
-
-      const animateWave = () => {
-        animationFrameId = requestAnimationFrame(animateWave);
-        const elapsedTime = clock.getElapsedTime();
-        updateWavePacket(positions, elapsedTime * 100, wavelength);
-
-        // Update colors based on height
-        const colorAttribute =
-          waveMesh.geometry.attributes.color as THREE.BufferAttribute;
-        colorLut.setMax(2.0);
-        colorLut.setMin(-2.0);
-        for (let i = 0; i < positions.count; i++) {
-          const y = positions.getY(i);
-          const color = colorLut.getColor(y);
-          colorAttribute.setXYZ(i, color.r, color.g, color.b);
-        }
-        colorAttribute.needsUpdate = true;
-
-        controls.update();
-        renderer.render(scene, camera);
-      };
-      animateWave();
     }
 
-    // Animation loop for orbital
-    if (particleType === 'orbital') {
-      const animate = () => {
-        animationFrameId = requestAnimationFrame(animate);
-        if (orbitalGroup) {
-          orbitalGroup.rotation.y += 0.005;
+    // Animation loop
+    const clock = new THREE.Clock();
+    const animate = () => {
+      animationFrameId = requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+      
+      if (particleType === 'orbital') {
+        if (bohrView && bohrElectron && bohrOrbitCurve) {
+            const speed = 2 / (n * n); // Speed decreases for higher energy levels
+            const t = (elapsedTime * speed) % 1;
+            const pos = bohrOrbitCurve.getPoint(t);
+            bohrElectron.position.copy(pos);
         }
-        controls.update();
-        renderer.render(scene, camera);
-      };
-      animate();
-    }
+      } else if (particleType === 'wave') {
+        const waveMesh = scene.children.find(c => c instanceof THREE.Points) as THREE.Points;
+        if (waveMesh) {
+            const positions = waveMesh.geometry.attributes.position as THREE.BufferAttribute;
+            updateWavePacket(positions, elapsedTime * 100, wavelength);
+
+            const colorAttribute = waveMesh.geometry.attributes.color as THREE.BufferAttribute;
+            const colorLut = new Lut('cooltowarm');
+            colorLut.setMax(2.0);
+            colorLut.setMin(-2.0);
+            for (let i = 0; i < positions.count; i++) {
+                const y = positions.getY(i);
+                const color = colorLut.getColor(y);
+                colorAttribute.setXYZ(i, color.r, color.g, color.b);
+            }
+            colorAttribute.needsUpdate = true;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    animate();
+    
 
     // Resize handler
     const handleResize = () => {
