@@ -153,7 +153,13 @@ export default function Home() {
           starCount={starCount}
           accretionDisk={accretionDisk}
           observerDistance={observerDistance}
-          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}-${blackHoleMass}-${starCount}-${accretionDisk}-${observerDistance}`}
+          observerMotion={observerMotion}
+          aberration={aberration}
+          beaming={beaming}
+          dopplerShift={dopplerShift}
+          gravitationalTimeDilation={gravitationalTimeDilation}
+          lorentzContraction={lorentzContraction}
+          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}-${blackHoleMass}-${starCount}-${accretionDisk}-${observerDistance}-${observerMotion}-${aberration}-${beaming}-${dopplerShift}-${gravitationalTimeDilation}-${lorentzContraction}`}
         />
       </SidebarInset>
     </SidebarProvider>

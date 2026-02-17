@@ -24,6 +24,12 @@ type QuantumViewerProps = {
   starCount: number;
   accretionDisk: boolean;
   observerDistance: number;
+  observerMotion: boolean;
+  aberration: boolean;
+  beaming: boolean;
+  dopplerShift: boolean;
+  gravitationalTimeDilation: boolean;
+  lorentzContraction: boolean;
 };
 
 const QuantumViewer = ({
@@ -39,7 +45,13 @@ const QuantumViewer = ({
   blackHoleMass,
   starCount,
   accretionDisk,
-  observerDistance
+  observerDistance,
+  observerMotion,
+  aberration,
+  beaming,
+  dopplerShift,
+  gravitationalTimeDilation,
+  lorentzContraction
 }: QuantumViewerProps) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const orbitalGroupRef = useRef<THREE.Group>(null!);
@@ -89,6 +101,7 @@ const QuantumViewer = ({
     let bohrElectron: THREE.Mesh | null = null;
     let bohrOrbitCurve: THREE.EllipseCurve | null = null;
     let diskMaterial: THREE.ShaderMaterial | null = null;
+    let starMat: THREE.PointsMaterial | THREE.ShaderMaterial | null = null;
 
     if (particleType === 'orbital') {
       camera.position.z = 15;
@@ -185,7 +198,7 @@ const QuantumViewer = ({
       waveGridGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     } else if (particleType === 'blackhole') {
         camera.position.set(0, observerDistance * 2, observerDistance * 6);
-        controls.autoRotate = true;
+        controls.autoRotate = observerMotion;
         controls.autoRotateSpeed = 0.1;
 
         // Starfield
@@ -204,14 +217,65 @@ const QuantumViewer = ({
         starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
         starGeom.setAttribute('color', new THREE.Float32BufferAttribute(starColors, 3));
 
-        const starMat = new THREE.PointsMaterial({
-            size: 1.5,
-            vertexColors: true,
-            blending: THREE.AdditiveBlending,
-            transparent: true,
-            opacity: 0.7,
-            depthWrite: false,
-        });
+        if (gravitationalTimeDilation) {
+            const lensingUniforms = {
+                blackHoleMass: { value: blackHoleMass },
+            };
+            starMat = new THREE.ShaderMaterial({
+                uniforms: lensingUniforms,
+                vertexShader: `
+                    uniform float blackHoleMass;
+                    varying vec3 vColor;
+                    attribute vec3 color;
+
+                    void main() {
+                        vColor = color;
+                        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+
+                        // The black hole is at the world origin (0,0,0)
+                        vec2 direction = viewPosition.xy;
+                        float dist = length(direction);
+
+                        // Use the same radius as the visible black hole sphere
+                        float schwarzschildRadius = blackHoleMass * 0.5;
+                        
+                        // Strength of the lensing effect
+                        float strength = schwarzschildRadius * 15.0;
+
+                        // Only apply lensing outside the photon sphere for a more plausible look
+                        if (dist > schwarzschildRadius * 1.5) {
+                            float bend = strength / dist; // 1/r falloff
+                            viewPosition.xy -= normalize(direction) * bend;
+                        }
+
+                        gl_Position = projectionMatrix * viewPosition;
+                        gl_PointSize = 1.5;
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vColor;
+                    void main() {
+                        // Make points circular and give them a soft edge
+                        float r = length(gl_PointCoord - vec2(0.5));
+                        if (r > 0.5) discard;
+                        gl_FragColor = vec4(vColor, 1.0 - smoothstep(0.4, 0.5, r));
+                    }
+                `,
+                blending: THREE.AdditiveBlending,
+                transparent: true,
+                depthWrite: false,
+            });
+        } else {
+             starMat = new THREE.PointsMaterial({
+                size: 1.5,
+                vertexColors: true,
+                blending: THREE.AdditiveBlending,
+                transparent: true,
+                opacity: 0.7,
+                depthWrite: false,
+            });
+        }
+        
         const stars = new THREE.Points(starGeom, starMat);
         scene.add(stars);
 
@@ -371,6 +435,9 @@ const QuantumViewer = ({
           if (diskMaterial) {
               diskMaterial.uniforms.time.value = elapsedTime;
           }
+          if (gravitationalTimeDilation && starMat instanceof THREE.ShaderMaterial) {
+              starMat.uniforms.blackHoleMass.value = blackHoleMass;
+          }
       }
 
       controls.update();
@@ -409,7 +476,25 @@ const QuantumViewer = ({
         }
       });
     };
-  }, [orbitalData, bohrView, n, particleType, wavelength, colorScale, pointSize, blackHoleMass, starCount, accretionDisk, observerDistance]);
+  }, [
+    orbitalData, 
+    bohrView, 
+    n, 
+    particleType, 
+    wavelength, 
+    colorScale, 
+    pointSize, 
+    blackHoleMass, 
+    starCount, 
+    accretionDisk, 
+    observerDistance, 
+    observerMotion, 
+    aberration, 
+    beaming, 
+    dopplerShift, 
+    gravitationalTimeDilation, 
+    lorentzContraction
+  ]);
 
   return <div ref={mountRef} className="w-full h-full flex-1" />;
 };
