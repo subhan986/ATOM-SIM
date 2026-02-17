@@ -220,6 +220,9 @@ const QuantumViewer = ({
         if (gravitationalTimeDilation) {
             const lensingUniforms = {
                 blackHoleMass: { value: blackHoleMass },
+                aberration: { value: aberration },
+                observerMotion: { value: observerMotion },
+                lorentzContraction: { value: lorentzContraction },
             };
             starMat = new THREE.ShaderMaterial({
                 uniforms: lensingUniforms,
@@ -302,7 +305,12 @@ const QuantumViewer = ({
             // Accretion Disk
             const diskGeom = new THREE.RingGeometry(bhRadius * 1.7, bhRadius * 5, 128, 64);
             diskMaterial = new THREE.ShaderMaterial({
-                uniforms: { time: { value: 0 } },
+                uniforms: {
+                    time: { value: 0 },
+                    blackHoleMass: { value: blackHoleMass },
+                    dopplerShift: { value: dopplerShift },
+                    beaming: { value: beaming },
+                },
                 vertexShader: `
                     varying vec2 vUv;
                     varying vec3 vPos;
@@ -314,6 +322,8 @@ const QuantumViewer = ({
                 `,
                 fragmentShader: `
                     uniform float time;
+                    uniform bool dopplerShift;
+                    uniform bool beaming;
                     varying vec2 vUv;
                     varying vec3 vPos;
                     
@@ -368,11 +378,28 @@ const QuantumViewer = ({
                     void main() {
                         float radius = length(vPos.xy);
                         float angle = atan(vPos.y, vPos.x);
-
                         float turbulence = snoise(vec3(vUv * 5.0, time * 0.1));
                         
-                        float rotatedAngle = angle - time * 0.05 / (vUv.x + 0.1) + turbulence * 0.1;
-                        
+                        // Relativistic orbital velocity (v ~ 1/sqrt(r))
+                        float orbital_v = 0.2 / sqrt(vUv.x + 0.01);
+                        float rotatedAngle = angle - time * orbital_v + turbulence * 0.1;
+
+                        // Doppler & Beaming Calculation
+                        float dopplerFactor = 1.0;
+                        float beamingFactor = 1.0;
+                        vec3 velocityDir = vec3(-sin(rotatedAngle), cos(rotatedAngle), 0.0);
+                        vec3 viewDir = normalize(-vPos);
+                        float v_dot_l = dot(velocityDir, viewDir);
+
+                        if (dopplerShift) {
+                            dopplerFactor = sqrt((1.0 + v_dot_l * orbital_v) / (1.0 - v_dot_l * orbital_v));
+                        }
+                        if (beaming) {
+                            float gamma = 1.0 / sqrt(1.0 - orbital_v * orbital_v);
+                            beamingFactor = pow(1.0 / (gamma * (1.0 - v_dot_l * orbital_v)), 3.0);
+                        }
+
+                        // Checkered pattern
                         float radialSegments = 20.0;
                         float angularSegments = 120.0;
                         float checkX = floor(vUv.x * radialSegments);
@@ -381,8 +408,16 @@ const QuantumViewer = ({
                         
                         vec3 color = mix(vec3(0.9, 0.5, 0.1), vec3(0.0, 0.0, 0.0), check);
 
+                        // Apply Doppler shift
+                        color.r *= dopplerFactor;
+                        color.b /= dopplerFactor;
+
+                        // Inner glow
                         float innerGlow = 1.0 - smoothstep(0.15, 0.4, vUv.x);
                         color += vec3(1.0, 0.8, 0.5) * innerGlow * (0.5 + 0.5 * snoise(vec3(angle * 10.0, time * 0.5, 0.0)));
+                        
+                        // Apply beaming
+                        color *= beamingFactor;
                         
                         float opacity = smoothstep(0.95, 0.85, vUv.x);
                         opacity *= smoothstep(0.0, 0.1, vUv.x);
@@ -434,9 +469,15 @@ const QuantumViewer = ({
       } else if (particleType === 'blackhole') {
           if (diskMaterial) {
               diskMaterial.uniforms.time.value = elapsedTime;
+              diskMaterial.uniforms.blackHoleMass.value = blackHoleMass;
+              diskMaterial.uniforms.dopplerShift.value = dopplerShift;
+              diskMaterial.uniforms.beaming.value = beaming;
           }
           if (gravitationalTimeDilation && starMat instanceof THREE.ShaderMaterial) {
               starMat.uniforms.blackHoleMass.value = blackHoleMass;
+              starMat.uniforms.aberration.value = aberration;
+              starMat.uniforms.observerMotion.value = observerMotion;
+              starMat.uniforms.lorentzContraction.value = lorentzContraction;
           }
       }
 
