@@ -96,7 +96,7 @@ const QuantumViewer = ({
         const values = orbitalData.map((d) => d.value);
 
         const colorLut = new Lut('plasma', 512);
-        const maxValue = Math.max(...values);
+        const maxValue = values.reduce((max, v) => (v > max ? v : max), -Infinity);
         colorLut.setMax((maxValue > 0 ? maxValue : 1) / (colorScale * 2.5) );
         colorLut.setMin(0);
 
@@ -117,8 +117,8 @@ const QuantumViewer = ({
           vertexColors: true,
           transparent: true,
           opacity: 0.8,
-          blending: THREE.NormalBlending,
-          depthWrite: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
         });
 
         const pointCloud = new THREE.Points(geometry, material);
