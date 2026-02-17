@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Waves, Atom, SlidersHorizontal, Orbit, Sigma, CircleDotDashed, Star, Telescope, Checkbox, Move3d } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Explanation } from './explanation';
 
 type ControlsProps = {
   n: number;
@@ -237,6 +238,7 @@ export function Controls({
               </div>
             </CardContent>
           </Card>
+          <Explanation n={n} l={l} m={m} />
         </>
       )}
 
