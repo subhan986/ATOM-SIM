@@ -52,8 +52,7 @@ Azimuthal quantum number (l): {{{l}}}
 Magnetic quantum number (m): {{{m}}}
 Orbital type: {{{orbitalType}}}
 
-Focus on making the explanation accessible and engaging for someone exploring a 3D interactive simulation.
-Your response should be formatted as a single explanation string.`,
+Focus on making the explanation accessible and engaging for someone exploring a 3D interactive simulation.`,
 });
 
 // Define the flow

@@ -17,8 +17,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Controls } from '@/components/controls';
 import { Explanation } from '@/components/explanation';
-import { Atom, PanelLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Atom } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const QuantumViewer = dynamic(() => import('@/components/quantum-viewer'), {
@@ -100,11 +99,7 @@ export default function Home() {
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center justify-between p-2 border-b">
-           <SidebarTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <PanelLeft />
-            </Button>
-          </SidebarTrigger>
+           <SidebarTrigger />
           <h1 className="text-xl font-semibold tracking-tight">
             Interactive Atomic Simulation
           </h1>
