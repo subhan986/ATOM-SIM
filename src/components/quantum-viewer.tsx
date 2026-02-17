@@ -44,6 +44,7 @@ const QuantumViewer = ({
 
     const currentMount = mountRef.current;
     let animationFrameId: number;
+    let orbitalGroup: THREE.Group | null = null;
 
     // Scene
     const scene = new THREE.Scene();
@@ -73,8 +74,6 @@ const QuantumViewer = ({
     scene.add(ambientLight);
 
     if (particleType === 'orbital') {
-      controls.autoRotate = true;
-      controls.autoRotateSpeed = 0.5;
       camera.position.z = 15;
 
       // Nucleus
@@ -84,7 +83,7 @@ const QuantumViewer = ({
       scene.add(nucleus);
 
       // Orbital Points
-      const orbitalGroup = new THREE.Group();
+      orbitalGroup = new THREE.Group();
       if (orbitalData.length > 0) {
         const points = orbitalData.map((d) => d.point);
         const values = orbitalData.map((d) => d.value);
@@ -186,6 +185,9 @@ const QuantumViewer = ({
     if (particleType === 'orbital') {
       const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
+        if (orbitalGroup) {
+          orbitalGroup.rotation.y += 0.005;
+        }
         controls.update();
         renderer.render(scene, camera);
       };
