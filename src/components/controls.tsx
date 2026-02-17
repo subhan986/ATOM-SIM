@@ -140,7 +140,7 @@ export function Controls({
                 <Slider
                   id="density-slider"
                   min={10000}
-                  max={200000}
+                  max={250000}
                   step={1000}
                   value={[density]}
                   onValueChange={(value) => onDensityChange(value[0])}

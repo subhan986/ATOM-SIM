@@ -38,7 +38,7 @@ export default function Home() {
   const [l, setL] = useState(2);
   const [m, setM] = useState(0);
   const [bohrView, setBohrView] = useState(false);
-  const [density, setDensity] = useState(75000);
+  const [density, setDensity] = useState(100000);
   const [particleType, setParticleType] = useState<'orbital' | 'wave'>('orbital');
   const [wavelength, setWavelength] = useState(10);
   const [colorScale, setColorScale] = useState(1.0);

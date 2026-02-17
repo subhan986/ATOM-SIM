@@ -53,7 +53,7 @@ const QuantumViewer = ({
       75,
       currentMount.clientWidth / currentMount.clientHeight,
       0.1,
-      1000
+      5000
     );
     camera.position.z = 15;
 
