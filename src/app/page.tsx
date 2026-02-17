@@ -10,16 +10,11 @@ import {
   SidebarHeader,
   SidebarContent,
   SidebarFooter,
-  SidebarMenu,
-  SidebarMenuItem,
   SidebarGroup,
 } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
 import { Controls } from '@/components/controls';
-import { Explanation } from '@/components/explanation';
-import { Atom, Bot, Waves } from 'lucide-react';
+import { Atom } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const QuantumViewer = dynamic(() => import('@/components/quantum-viewer'), {
   ssr: false,
@@ -97,30 +92,6 @@ export default function Home() {
               pointSize={pointSize}
               onPointSizeChange={setPointSize}
             />
-          </SidebarGroup>
-          <Separator />
-          <SidebarGroup>
-            {particleType === 'orbital' ? (
-              <Explanation n={n} l={l} m={m} />
-            ) : (
-              <Card>
-                  <CardHeader>
-                      <CardTitle className="flex items-center gap-2 text-lg">
-                          <Waves size={20} />
-                          Wave-Particle Duality
-                      </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                          This simulation visualizes a fundamental concept of quantum mechanics: wave-particle duality. It shows that particles, like electrons, don't just exist as tiny balls, but also behave as waves of probability.
-                          <br /><br />
-                          The moving "wave packet" represents the particle. The height of the wave at any point corresponds to the probability of finding the particle at that location.
-                          <br /><br />
-                          The <strong>de Broglie wavelength</strong> slider changes the shape of the wave. A shorter wavelength corresponds to a particle with higher momentum (moving faster).
-                      </p>
-                  </CardContent>
-              </Card>
-            )}
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
