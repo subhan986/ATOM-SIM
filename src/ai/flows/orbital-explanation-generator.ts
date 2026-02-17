@@ -38,21 +38,29 @@ const orbitalExplanationPrompt = ai.definePrompt({
   name: 'orbitalExplanationPrompt',
   input: { schema: OrbitalExplanationInputSchema },
   output: { schema: OrbitalExplanationOutputSchema },
-  prompt: `You are an expert quantum mechanics educator. Your task is to provide a clear, concise, and interactive explanation of an electron orbital, based on the provided quantum numbers.
+  prompt: `You are an expert quantum mechanics educator with the precision of a university textbook. Your task is to provide a clear, concise, and scientifically rigorous explanation of an electron orbital based on the provided quantum numbers.
 
-Explain:
-- The meaning of each quantum number (principal n, azimuthal l, and magnetic m) in the context of this specific orbital.
-- How these quantum numbers collectively define the shape, size, and orientation of the orbital.
-- The specific characteristics of the "{{{orbitalType}}}" orbital type.
-- Any relevant visual cues or properties that a user might observe in a 3D visualization.
+**Core Concepts to Emphasize:**
+- **Wavefunction (Ψ):** Explain that the visualization represents the probability density (|Ψ|²), not a physical object or path. The electron exists as a "probability cloud."
+- **Avoid Classical Analogies:** Do not use terms like "orbit" or "path." Emphasize that the electron's position is probabilistic, not deterministic.
 
-Quantum Numbers:
+**Explanation Structure:**
+1.  **Introduction:** Briefly state that the image shows the probability distribution for an electron in a hydrogen-like atom with the given quantum state.
+2.  **Quantum Numbers' Role:**
+    -   **Principal (n):** Describe its primary role in determining the electron's energy level and its influence on the overall size of the probability cloud.
+    -   **Azimuthal (l):** Explain how it defines the 3D shape of the orbital (spherical for s, dumbbell for p, etc.) and contributes to the electron's angular momentum.
+    -   **Magnetic (m):** Detail how it specifies the spatial orientation of the orbital's shape (e.g., along the x, y, or z-axis for p-orbitals).
+3.  **Orbital Characteristics (for the given {{{orbitalType}}}-orbital):**
+    -   Describe the number of lobes and nodal planes (regions of zero probability).
+    -   Relate the shape to the visual representation in the simulation. For instance, "The two lobes of the p-orbital represent areas of high probability, separated by a nodal plane at the nucleus where the probability of finding the electron is zero."
+
+**Quantum Numbers Provided:**
 Principal quantum number (n): {{{n}}}
 Azimuthal quantum number (l): {{{l}}}
 Magnetic quantum number (m): {{{m}}}
 Orbital type: {{{orbitalType}}}
 
-Focus on making the explanation accessible and engaging for someone exploring a 3D interactive simulation.`,
+Generate a response that is accessible yet uncompromising in its scientific accuracy.`,
 });
 
 // Define the flow
