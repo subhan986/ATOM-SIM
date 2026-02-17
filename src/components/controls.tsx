@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Waves, Atom, SlidersHorizontal, Orbit, Sigma } from 'lucide-react';
+import { Waves, Atom, SlidersHorizontal, Orbit, Sigma, CircleDotDashed, Star } from 'lucide-react';
 
 type ControlsProps = {
   n: number;
@@ -19,14 +19,18 @@ type ControlsProps = {
   onMChange: (value: number) => void;
   onBohrViewChange: (checked: boolean) => void;
   onDensityChange: (value: number) => void;
-  particleType: 'orbital' | 'wave';
-  onParticleTypeChange: (value: 'orbital' | 'wave') => void;
+  particleType: 'orbital' | 'wave' | 'blackhole';
+  onParticleTypeChange: (value: 'orbital' | 'wave' | 'blackhole') => void;
   wavelength: number;
   onWavelengthChange: (value: number) => void;
   colorScale: number;
   onColorScaleChange: (value: number) => void;
   pointSize: number;
   onPointSizeChange: (value: number) => void;
+  blackHoleMass: number;
+  onBlackHoleMassChange: (value: number) => void;
+  starCount: number;
+  onStarCountChange: (value: number) => void;
 };
 
 const orbitalTypes = ['s', 'p', 'd', 'f'];
@@ -50,6 +54,10 @@ export function Controls({
   onColorScaleChange,
   pointSize,
   onPointSizeChange,
+  blackHoleMass,
+  onBlackHoleMassChange,
+  starCount,
+  onStarCountChange,
 }: ControlsProps) {
   const orbitalTypeDisplay = l < orbitalTypes.length ? orbitalTypes[l] : '?';
 
@@ -66,6 +74,7 @@ export function Controls({
           <RadioGroup
             value={particleType}
             onValueChange={onParticleTypeChange as (value: string) => void}
+            className="space-y-1"
           >
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="orbital" id="r1" />
@@ -74,6 +83,10 @@ export function Controls({
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="wave" id="r2" />
               <Label htmlFor="r2">Wave-Particle Duality</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="blackhole" id="r3" />
+              <Label htmlFor="r3">Black Hole</Label>
             </div>
           </RadioGroup>
         </CardContent>
@@ -212,6 +225,45 @@ export function Controls({
                 step={1}
                 value={[wavelength]}
                 onValueChange={(value) => onWavelengthChange(value[0])}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {particleType === 'blackhole' && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <CircleDotDashed size={20} />
+              Black Hole Properties
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <Label htmlFor="mass-slider">
+                Mass: {blackHoleMass}
+              </Label>
+              <Slider
+                id="mass-slider"
+                min={1}
+                max={20}
+                step={1}
+                value={[blackHoleMass]}
+                onValueChange={(value) => onBlackHoleMassChange(value[0])}
+              />
+            </div>
+            <div className="space-y-3">
+              <Label htmlFor="stars-slider">
+                Star Density: {starCount.toLocaleString()}
+              </Label>
+              <Slider
+                id="stars-slider"
+                min={1000}
+                max={20000}
+                step={1000}
+                value={[starCount]}
+                onValueChange={(value) => onStarCountChange(value[0])}
               />
             </div>
           </CardContent>

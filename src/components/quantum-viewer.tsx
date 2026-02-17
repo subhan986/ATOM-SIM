@@ -16,9 +16,12 @@ type QuantumViewerProps = {
   density: number;
   colorScale: number;
   pointSize: number;
-  // New props
-  particleType: 'orbital' | 'wave';
+  // Wave props
+  particleType: 'orbital' | 'wave' | 'blackhole';
   wavelength: number;
+  // Black hole props
+  blackHoleMass: number;
+  starCount: number;
 };
 
 const QuantumViewer = ({
@@ -31,6 +34,8 @@ const QuantumViewer = ({
   wavelength,
   colorScale,
   pointSize,
+  blackHoleMass,
+  starCount,
 }: QuantumViewerProps) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const orbitalGroupRef = useRef<THREE.Group>(null!);
@@ -79,6 +84,7 @@ const QuantumViewer = ({
 
     let bohrElectron: THREE.Mesh | null = null;
     let bohrOrbitCurve: THREE.EllipseCurve | null = null;
+    let diskMaterial: THREE.ShaderMaterial | null = null;
 
     if (particleType === 'orbital') {
       camera.position.z = 15;
@@ -153,11 +159,10 @@ const QuantumViewer = ({
       scene.add(bohrGroup);
     } else if (particleType === 'wave') {
       controls.autoRotate = false;
-      camera.position.set(0, 15, 40); // Different camera position for this view
+      camera.position.set(0, 15, 40);
       controls.target.set(0, 0, 0);
 
       const waveGridGeom = getWavePacketGrid(80, 80, 200, 200);
-      const colorLut = new Lut('cooltowarm');
       const waveMaterial = new THREE.PointsMaterial({
         size: 0.1,
         vertexColors: true,
@@ -173,6 +178,78 @@ const QuantumViewer = ({
         waveMesh.geometry.attributes.position as THREE.BufferAttribute;
       const colors = new Float32Array(positions.count * 3);
       waveGridGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    } else if (particleType === 'blackhole') {
+        camera.position.set(0, 20, 100);
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.1;
+
+        // Starfield
+        const starVertices = [];
+        for (let i = 0; i < starCount; i++) {
+            const x = THREE.MathUtils.randFloatSpread(1000);
+            const y = THREE.MathUtils.randFloatSpread(1000);
+            const z = THREE.MathUtils.randFloatSpread(1000);
+            starVertices.push(x, y, z);
+        }
+        const starGeom = new THREE.BufferGeometry();
+        starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 });
+        const stars = new THREE.Points(starGeom, starMat);
+        scene.add(stars);
+
+        // Black Hole Event Horizon
+        const bhRadius = blackHoleMass * 0.5;
+        const bhGeom = new THREE.SphereGeometry(bhRadius, 64, 64);
+        const bhMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+        const blackHole = new THREE.Mesh(bhGeom, bhMat);
+        scene.add(blackHole);
+
+        // Gravitational Lensing effect (visual cheat via refraction)
+        const lensingRadius = bhRadius + blackHoleMass * 0.4;
+        const lensingGeom = new THREE.SphereGeometry(lensingRadius, 128, 128);
+        const lensingMat = new THREE.MeshPhysicalMaterial({
+            transmission: 1.0,
+            roughness: 0.0,
+            ior: 1.0 + blackHoleMass * 0.1, // Index of Refraction based on mass
+        });
+        const lensingSphere = new THREE.Mesh(lensingGeom, lensingMat);
+        scene.add(lensingSphere);
+
+        // Accretion Disk
+        const diskGeom = new THREE.TorusGeometry(bhRadius + blackHoleMass * 0.3, blackHoleMass * 0.3, 16, 100);
+        diskMaterial = new THREE.ShaderMaterial({
+            uniforms: { time: { value: 0 } },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform float time;
+                varying vec2 vUv;
+                void main() {
+                    float angle = atan(vUv.y - 0.5, vUv.x - 0.5) / 6.28318;
+                    float radius = length(vUv - 0.5);
+                    
+                    float colorVal = angle - time * 0.1;
+                    
+                    float r = sin(colorVal * 15.0) * 0.5 + 0.5;
+                    float g = sin(colorVal * 10.0) * 0.4 + 0.3;
+                    float b = cos(colorVal * 20.0) * 0.5 + 0.5;
+                    
+                    float opacity = (1.0 - smoothstep(0.45, 0.5, radius)) * smoothstep(0.1, 0.15, radius);
+                    
+                    gl_FragColor = vec4(r, g, b, opacity);
+                }
+            `,
+            transparent: true,
+            side: THREE.DoubleSide
+        });
+        const disk = new THREE.Mesh(diskGeom, diskMaterial);
+        disk.rotation.x = Math.PI / 2.2;
+        scene.add(disk);
     }
 
     // Animation loop
@@ -187,7 +264,7 @@ const QuantumViewer = ({
         }
 
         if (bohrView && bohrElectron && bohrOrbitCurve) {
-            const speed = 2 / (n * n); // Speed decreases for higher energy levels
+            const speed = 2 / (n * n);
             const t = (elapsedTime * speed) % 1;
             const pos = bohrOrbitCurve.getPoint(t);
             bohrElectron.position.copy(pos);
@@ -196,7 +273,7 @@ const QuantumViewer = ({
         const waveMesh = scene.children.find(c => c instanceof THREE.Points) as THREE.Points;
         if (waveMesh) {
             const positions = waveMesh.geometry.attributes.position as THREE.BufferAttribute;
-            updateWavePacket(positions, elapsedTime * 100, wavelength);
+            updateWavePacket(positions, elapsedTime, wavelength);
 
             const colorAttribute = waveMesh.geometry.attributes.color as THREE.BufferAttribute;
             const colorLut = new Lut('cooltowarm');
@@ -209,6 +286,10 @@ const QuantumViewer = ({
             }
             colorAttribute.needsUpdate = true;
         }
+      } else if (particleType === 'blackhole') {
+          if (diskMaterial) {
+              diskMaterial.uniforms.time.value = elapsedTime;
+          }
       }
 
       controls.update();
@@ -247,7 +328,7 @@ const QuantumViewer = ({
         }
       });
     };
-  }, [orbitalData, bohrView, n, particleType, wavelength, colorScale, pointSize]);
+  }, [orbitalData, bohrView, n, particleType, wavelength, colorScale, pointSize, blackHoleMass, starCount]);
 
   return <div ref={mountRef} className="w-full h-full flex-1" />;
 };

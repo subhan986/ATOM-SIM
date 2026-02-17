@@ -20,22 +20,21 @@ export const updateWavePacket = (
     time: number,
     wavelength: number
 ) => {
-    const k = (2 * Math.PI) / (wavelength * 0.1); // wave number, scaled for visibility
-    const omega = k * 0.1; // angular frequency, determines speed
+    const k = (2 * Math.PI) / wavelength; // wave number
+    const omega = k * 2; // angular frequency, determines speed
     const packetWidth = 10; // width of the Gaussian envelope
 
     for (let i = 0; i < positions.count; i++) {
         const x = positions.getX(i);
-        const z = positions.getZ(i);
-
+        
         // Position of the center of the packet over time
-        const packetCenterX = -30 + (time * 0.1) % 60;
+        const packetCenterX = -40 + (time * 10) % 80;
         
         // Gaussian envelope to create the "packet" shape
         const envelope = Math.exp(-Math.pow(x - packetCenterX, 2) / (2 * packetWidth * packetWidth));
         
         // Sine wave
-        const wave = Math.sin(k * (x - packetCenterX));
+        const wave = Math.sin(k * x - omega * time);
 
         // Combine them to get the y position
         const y = envelope * wave * 2.0; // scale the amplitude

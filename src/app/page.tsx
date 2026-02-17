@@ -34,10 +34,12 @@ export default function Home() {
   const [m, setM] = useState(0);
   const [bohrView, setBohrView] = useState(false);
   const [density, setDensity] = useState(150000);
-  const [particleType, setParticleType] = useState<'orbital' | 'wave'>('orbital');
+  const [particleType, setParticleType] = useState<'orbital' | 'wave' | 'blackhole'>('orbital');
   const [wavelength, setWavelength] = useState(10);
   const [colorScale, setColorScale] = useState(1.0);
   const [pointSize, setPointSize] = useState(0.05);
+  const [blackHoleMass, setBlackHoleMass] = useState(10);
+  const [starCount, setStarCount] = useState(5000);
 
   const handleNChange = (newN: number) => {
     setN(newN);
@@ -91,6 +93,10 @@ export default function Home() {
               onColorScaleChange={setColorScale}
               pointSize={pointSize}
               onPointSizeChange={setPointSize}
+              blackHoleMass={blackHoleMass}
+              onBlackHoleMassChange={setBlackHoleMass}
+              starCount={starCount}
+              onStarCountChange={setStarCount}
             />
           </SidebarGroup>
         </SidebarContent>
@@ -104,7 +110,7 @@ export default function Home() {
         <header className="flex items-center justify-between p-2 border-b">
            <SidebarTrigger />
           <h1 className="text-xl font-semibold tracking-tight">
-            Interactive Quantum Simulation
+            Interactive Physics Simulator
           </h1>
           <div className="w-9"></div>
         </header>
@@ -118,7 +124,9 @@ export default function Home() {
           wavelength={wavelength}
           colorScale={colorScale}
           pointSize={pointSize}
-          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}`}
+          blackHoleMass={blackHoleMass}
+          starCount={starCount}
+          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}-${blackHoleMass}-${starCount}`}
         />
       </SidebarInset>
     </SidebarProvider>
