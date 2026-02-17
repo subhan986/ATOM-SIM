@@ -41,28 +41,28 @@ export default function Home() {
   const [density, setDensity] = useState(75000);
   const [particleType, setParticleType] = useState<'orbital' | 'wave'>('orbital');
   const [wavelength, setWavelength] = useState(10);
+  const [colorScale, setColorScale] = useState(1.0);
 
-  const handleNChange = (newNStr: string) => {
-    const newN = parseInt(newNStr);
+  const handleNChange = (newN: number) => {
     setN(newN);
     if (l >= newN) {
-      setL(newN - 1);
-      if (m > newN - 1) {
+      const newL = Math.max(0, newN - 1);
+      setL(newL);
+      if (Math.abs(m) > newL) {
         setM(0);
       }
     }
   };
 
-  const handleLChange = (newLStr: string) => {
-    const newL = parseInt(newLStr);
+  const handleLChange = (newL: number) => {
     setL(newL);
     if (Math.abs(m) > newL) {
       setM(0);
     }
   };
 
-  const handleMChange = (newMStr: string) => {
-    setM(parseInt(newMStr));
+  const handleMChange = (newM: number) => {
+    setM(newM);
   };
 
   return (
@@ -91,6 +91,8 @@ export default function Home() {
               onParticleTypeChange={setParticleType}
               wavelength={wavelength}
               onWavelengthChange={setWavelength}
+              colorScale={colorScale}
+              onColorScaleChange={setColorScale}
             />
           </SidebarGroup>
           <Separator />
@@ -140,7 +142,8 @@ export default function Home() {
           density={density}
           particleType={particleType}
           wavelength={wavelength}
-          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}`}
+          colorScale={colorScale}
+          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}`}
         />
       </SidebarInset>
     </SidebarProvider>

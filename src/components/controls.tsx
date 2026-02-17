@@ -3,13 +3,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -21,15 +14,17 @@ type ControlsProps = {
   m: number;
   bohrView: boolean;
   density: number;
-  onNChange: (value: string) => void;
-  onLChange: (value: string) => void;
-  onMChange: (value: string) => void;
+  onNChange: (value: number) => void;
+  onLChange: (value: number) => void;
+  onMChange: (value: number) => void;
   onBohrViewChange: (checked: boolean) => void;
   onDensityChange: (value: number) => void;
   particleType: 'orbital' | 'wave';
   onParticleTypeChange: (value: 'orbital' | 'wave') => void;
   wavelength: number;
   onWavelengthChange: (value: number) => void;
+  colorScale: number;
+  onColorScaleChange: (value: number) => void;
 };
 
 const orbitalTypes = ['s', 'p', 'd', 'f'];
@@ -49,11 +44,9 @@ export function Controls({
   onParticleTypeChange,
   wavelength,
   onWavelengthChange,
+  colorScale,
+  onColorScaleChange,
 }: ControlsProps) {
-  const nOptions = [1, 2, 3, 4, 5, 6, 7];
-  const lOptions = Array.from({ length: n }, (_, i) => i);
-  const mOptions = Array.from({ length: 2 * l + 1 }, (_, i) => i - l);
-
   const orbitalTypeDisplay = l < orbitalTypes.length ? orbitalTypes[l] : '?';
 
   return (
@@ -93,51 +86,41 @@ export function Controls({
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="n-select">Energy Level (n): {n}</Label>
-                <Select value={String(n)} onValueChange={onNChange}>
-                  <SelectTrigger id="n-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {nOptions.map((val) => (
-                      <SelectItem key={val} value={String(val)}>
-                        {val}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="n-slider">Principal (n): {n}</Label>
+                <Slider
+                  id="n-slider"
+                  min={1}
+                  max={7}
+                  step={1}
+                  value={[n]}
+                  onValueChange={(value) => onNChange(value[0])}
+                />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="l-select">
-                  Orbital Shape (l): {l} ({orbitalTypeDisplay}-orbital)
+                <Label htmlFor="l-slider">
+                  Azimuthal (l): {l} ({orbitalTypeDisplay}-orbital)
                 </Label>
-                <Select value={String(l)} onValueChange={onLChange}>
-                  <SelectTrigger id="l-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {lOptions.map((val) => (
-                      <SelectItem key={val} value={String(val)}>
-                        {`${val} (${orbitalTypes[val] || '?'})`}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Slider
+                  id="l-slider"
+                  min={0}
+                  max={n > 0 ? n - 1 : 0}
+                  step={1}
+                  value={[l]}
+                  onValueChange={(value) => onLChange(value[0])}
+                  disabled={n <= 0}
+                />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="m-select">Orientation (m): {m}</Label>
-                <Select value={String(m)} onValueChange={onMChange}>
-                  <SelectTrigger id="m-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {mOptions.map((val) => (
-                      <SelectItem key={val} value={String(val)}>
-                        {val}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="m-slider">Magnetic (m): {m}</Label>
+                <Slider
+                  id="m-slider"
+                  min={-l}
+                  max={l}
+                  step={1}
+                  value={[m]}
+                  onValueChange={(value) => onMChange(value[0])}
+                  disabled={l < 0}
+                />
               </div>
             </CardContent>
           </Card>
@@ -161,6 +144,19 @@ export function Controls({
                   step={1000}
                   value={[density]}
                   onValueChange={(value) => onDensityChange(value[0])}
+                />
+              </div>
+              <div className="space-y-3">
+                <Label htmlFor="color-scale-slider">
+                  Color Scale: {colorScale.toFixed(1)}
+                </Label>
+                <Slider
+                  id="color-scale-slider"
+                  min={0.1}
+                  max={2.0}
+                  step={0.1}
+                  value={[colorScale]}
+                  onValueChange={(value) => onColorScaleChange(value[0])}
                 />
               </div>
               <div className="flex items-center justify-between space-x-2">

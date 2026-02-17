@@ -14,6 +14,7 @@ type QuantumViewerProps = {
   m: number;
   bohrView: boolean;
   density: number;
+  colorScale: number;
   // New props
   particleType: 'orbital' | 'wave';
   wavelength: number;
@@ -27,6 +28,7 @@ const QuantumViewer = ({
   density,
   particleType,
   wavelength,
+  colorScale,
 }: QuantumViewerProps) => {
   const mountRef = useRef<HTMLDivElement>(null);
 
@@ -87,9 +89,9 @@ const QuantumViewer = ({
         const points = orbitalData.map((d) => d.point);
         const values = orbitalData.map((d) => d.value);
 
-        const colorLut = new Lut('cividis');
+        const colorLut = new Lut('viridis', 512);
         const maxValue = Math.max(...values);
-        colorLut.setMax(maxValue > 0 ? maxValue : 1);
+        colorLut.setMax((maxValue > 0 ? maxValue : 1) / colorScale);
         colorLut.setMin(0);
 
         const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -105,10 +107,10 @@ const QuantumViewer = ({
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.09,
+          size: 0.05,
           vertexColors: true,
           transparent: true,
-          opacity: 0.8,
+          opacity: 0.7,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -220,7 +222,7 @@ const QuantumViewer = ({
         }
       });
     };
-  }, [orbitalData, bohrView, n, particleType, wavelength]);
+  }, [orbitalData, bohrView, n, particleType, wavelength, colorScale]);
 
   return <div ref={mountRef} className="w-full h-full flex-1" />;
 };
