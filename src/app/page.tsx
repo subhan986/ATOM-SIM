@@ -38,10 +38,11 @@ export default function Home() {
   const [l, setL] = useState(2);
   const [m, setM] = useState(0);
   const [bohrView, setBohrView] = useState(false);
-  const [density, setDensity] = useState(100000);
+  const [density, setDensity] = useState(150000);
   const [particleType, setParticleType] = useState<'orbital' | 'wave'>('orbital');
   const [wavelength, setWavelength] = useState(10);
   const [colorScale, setColorScale] = useState(1.0);
+  const [pointSize, setPointSize] = useState(0.05);
 
   const handleNChange = (newN: number) => {
     setN(newN);
@@ -93,6 +94,8 @@ export default function Home() {
               onWavelengthChange={setWavelength}
               colorScale={colorScale}
               onColorScaleChange={setColorScale}
+              pointSize={pointSize}
+              onPointSizeChange={setPointSize}
             />
           </SidebarGroup>
           <Separator />
@@ -143,7 +146,8 @@ export default function Home() {
           particleType={particleType}
           wavelength={wavelength}
           colorScale={colorScale}
-          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}`}
+          pointSize={pointSize}
+          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}`}
         />
       </SidebarInset>
     </SidebarProvider>

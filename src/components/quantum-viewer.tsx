@@ -15,6 +15,7 @@ type QuantumViewerProps = {
   bohrView: boolean;
   density: number;
   colorScale: number;
+  pointSize: number;
   // New props
   particleType: 'orbital' | 'wave';
   wavelength: number;
@@ -29,8 +30,11 @@ const QuantumViewer = ({
   particleType,
   wavelength,
   colorScale,
+  pointSize,
 }: QuantumViewerProps) => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const orbitalGroupRef = useRef<THREE.Group>(null!);
+
 
   const orbitalData = useMemo(() => {
     if (particleType === 'orbital') {
@@ -86,6 +90,7 @@ const QuantumViewer = ({
 
       // Orbital Points
       const orbitalGroup = new THREE.Group();
+      orbitalGroupRef.current = orbitalGroup;
       if (orbitalData.length > 0) {
         const points = orbitalData.map((d) => d.point);
         const values = orbitalData.map((d) => d.value);
@@ -108,12 +113,12 @@ const QuantumViewer = ({
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
         const material = new THREE.PointsMaterial({
-          size: 0.05,
+          size: pointSize,
           vertexColors: true,
           transparent: true,
-          opacity: 0.7,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
+          opacity: 0.8,
+          blending: THREE.NormalBlending,
+          depthWrite: true,
         });
 
         const pointCloud = new THREE.Points(geometry, material);
@@ -176,6 +181,10 @@ const QuantumViewer = ({
       const elapsedTime = clock.getElapsedTime();
       
       if (particleType === 'orbital') {
+        if (orbitalGroupRef.current) {
+          orbitalGroupRef.current.rotation.y += 0.002;
+        }
+
         if (bohrView && bohrElectron && bohrOrbitCurve) {
             const speed = 2 / (n * n); // Speed decreases for higher energy levels
             const t = (elapsedTime * speed) % 1;
@@ -237,7 +246,7 @@ const QuantumViewer = ({
         }
       });
     };
-  }, [orbitalData, bohrView, n, particleType, wavelength, colorScale]);
+  }, [orbitalData, bohrView, n, particleType, wavelength, colorScale, pointSize]);
 
   return <div ref={mountRef} className="w-full h-full flex-1" />;
 };

@@ -25,6 +25,8 @@ type ControlsProps = {
   onWavelengthChange: (value: number) => void;
   colorScale: number;
   onColorScaleChange: (value: number) => void;
+  pointSize: number;
+  onPointSizeChange: (value: number) => void;
 };
 
 const orbitalTypes = ['s', 'p', 'd', 'f'];
@@ -46,6 +48,8 @@ export function Controls({
   onWavelengthChange,
   colorScale,
   onColorScaleChange,
+  pointSize,
+  onPointSizeChange,
 }: ControlsProps) {
   const orbitalTypeDisplay = l < orbitalTypes.length ? orbitalTypes[l] : '?';
 
@@ -157,6 +161,19 @@ export function Controls({
                   step={0.1}
                   value={[colorScale]}
                   onValueChange={(value) => onColorScaleChange(value[0])}
+                />
+              </div>
+              <div className="space-y-3">
+                <Label htmlFor="point-size-slider">
+                  Point Size: {pointSize.toFixed(2)}
+                </Label>
+                <Slider
+                  id="point-size-slider"
+                  min={0.01}
+                  max={0.2}
+                  step={0.01}
+                  value={[pointSize]}
+                  onValueChange={(value) => onPointSizeChange(value[0])}
                 />
               </div>
               <div className="flex items-center justify-between space-x-2">
