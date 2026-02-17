@@ -6,7 +6,9 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Waves, Atom, SlidersHorizontal, Orbit, Sigma, CircleDotDashed, Star } from 'lucide-react';
+import { Waves, Atom, SlidersHorizontal, Orbit, Sigma, CircleDotDashed, Star, Telescope, Checkbox, Move3d } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 type ControlsProps = {
   n: number;
@@ -27,10 +29,27 @@ type ControlsProps = {
   onColorScaleChange: (value: number) => void;
   pointSize: number;
   onPointSizeChange: (value: number) => void;
+  // Black Hole
   blackHoleMass: number;
   onBlackHoleMassChange: (value: number) => void;
   starCount: number;
   onStarCountChange: (value: number) => void;
+  accretionDisk: boolean;
+  onAccretionDiskChange: (checked: boolean) => void;
+  observerMotion: boolean;
+  onObserverMotionChange: (checked: boolean) => void;
+  observerDistance: number;
+  onObserverDistanceChange: (value: number) => void;
+  aberration: boolean;
+  onAberrationChange: (checked: boolean) => void;
+  beaming: boolean;
+  onBeamingChange: (checked: boolean) => void;
+  dopplerShift: boolean;
+  onDopplerShiftChange: (checked: boolean) => void;
+  gravitationalTimeDilation: boolean;
+  onGravitationalTimeDilationChange: (checked: boolean) => void;
+  lorentzContraction: boolean;
+  onLorentzContractionChange: (checked: boolean) => void;
 };
 
 const orbitalTypes = ['s', 'p', 'd', 'f'];
@@ -58,6 +77,22 @@ export function Controls({
   onBlackHoleMassChange,
   starCount,
   onStarCountChange,
+  accretionDisk,
+  onAccretionDiskChange,
+  observerMotion,
+  onObserverMotionChange,
+  observerDistance,
+  onObserverDistanceChange,
+  aberration,
+  onAberrationChange,
+  beaming,
+  onBeamingChange,
+  dopplerShift,
+  onDopplerShiftChange,
+  gravitationalTimeDilation,
+  onGravitationalTimeDilationChange,
+  lorentzContraction,
+  onLorentzContractionChange
 }: ControlsProps) {
   const orbitalTypeDisplay = l < orbitalTypes.length ? orbitalTypes[l] : '?';
 
@@ -232,42 +267,122 @@ export function Controls({
       )}
 
       {particleType === 'blackhole' && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <CircleDotDashed size={20} />
-              Black Hole Properties
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <Label htmlFor="mass-slider">
-                Mass: {blackHoleMass}
-              </Label>
-              <Slider
-                id="mass-slider"
-                min={1}
-                max={20}
-                step={1}
-                value={[blackHoleMass]}
-                onValueChange={(value) => onBlackHoleMassChange(value[0])}
-              />
-            </div>
-            <div className="space-y-3">
-              <Label htmlFor="stars-slider">
-                Star Density: {starCount.toLocaleString()}
-              </Label>
-              <Slider
-                id="stars-slider"
-                min={1000}
-                max={20000}
-                step={1000}
-                value={[starCount]}
-                onValueChange={(value) => onStarCountChange(value[0])}
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <div className='space-y-4'>
+          <Card>
+            <CardContent className='pt-6 space-y-4'>
+               <div className="space-y-2">
+                <Label>Quality</Label>
+                 <Select defaultValue='medium'>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select quality" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+               <div className="flex items-center space-x-2">
+                  <Switch
+                    id="accretion-disk-switch"
+                    checked={accretionDisk}
+                    onCheckedChange={onAccretionDiskChange}
+                  />
+                  <Label htmlFor="accretion-disk-switch">Accretion Disk</Label>
+              </div>
+            </CardContent>
+          </Card>
+          <Accordion type="multiple" className="w-full" defaultValue={['item-1', 'item-2']}>
+            <AccordionItem value="item-1">
+              <AccordionTrigger className='font-semibold'>Observer</AccordionTrigger>
+              <AccordionContent className='space-y-4'>
+                <div className="flex items-center space-x-2">
+                  <Switch
+                      id="observer-motion-switch"
+                      checked={observerMotion}
+                      onCheckedChange={onObserverMotionChange}
+                    />
+                  <Label htmlFor="observer-motion-switch">Motion</Label>
+                </div>
+                <div className="space-y-3">
+                  <Label htmlFor="distance-slider">
+                    Distance: {observerDistance}
+                  </Label>
+                  <Slider
+                    id="distance-slider"
+                    min={5}
+                    max={50}
+                    step={1}
+                    value={[observerDistance]}
+                    onValueChange={(v) => onObserverDistanceChange(v[0])}
+                  />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2">
+              <AccordionTrigger className='font-semibold'>Relativistic Effects</AccordionTrigger>
+              <AccordionContent className='space-y-2'>
+                 <div className="flex items-center space-x-2">
+                    <Switch id="aberration-switch" checked={aberration} onCheckedChange={onAberrationChange} />
+                    <Label htmlFor="aberration-switch">Aberration</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                    <Switch id="beaming-switch" checked={beaming} onCheckedChange={onBeamingChange} />
+                    <Label htmlFor="beaming-switch">Beaming</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                    <Switch id="doppler-switch" checked={dopplerShift} onCheckedChange={onDopplerShiftChange} />
+                    <Label htmlFor="doppler-switch">Doppler Shift</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                    <Switch id="grav-time-switch" checked={gravitationalTimeDilation} onCheckedChange={onGravitationalTimeDilationChange} />
+                    <Label htmlFor="grav-time-switch">Gravitational Time Dilation</Label>
+                </div>
+                 <div className="flex items-center space-x-2">
+                    <Switch id="lorentz-switch" checked={lorentzContraction} onCheckedChange={onLorentzContractionChange} />
+                    <Label htmlFor="lorentz-switch">Lorentz Contraction</Label>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="item-3">
+              <AccordionTrigger className='font-semibold'>Black Hole</AccordionTrigger>
+              <AccordionContent className='space-y-4'>
+                <div className="space-y-3">
+                  <Label htmlFor="mass-slider">
+                    Mass: {blackHoleMass}
+                  </Label>
+                  <Slider
+                    id="mass-slider"
+                    min={1}
+                    max={20}
+                    step={1}
+                    value={[blackHoleMass]}
+                    onValueChange={(value) => onBlackHoleMassChange(value[0])}
+                  />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+             <AccordionItem value="item-4">
+              <AccordionTrigger className='font-semibold'>Environment</AccordionTrigger>
+              <AccordionContent className='space-y-4'>
+                 <div className="space-y-3">
+                  <Label htmlFor="stars-slider">
+                    Star Density: {starCount.toLocaleString()}
+                  </Label>
+                  <Slider
+                    id="stars-slider"
+                    min={1000}
+                    max={20000}
+                    step={1000}
+                    value={[starCount]}
+                    onValueChange={(value) => onStarCountChange(value[0])}
+                  />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
       )}
     </div>
   );

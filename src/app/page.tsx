@@ -38,8 +38,19 @@ export default function Home() {
   const [wavelength, setWavelength] = useState(10);
   const [colorScale, setColorScale] = useState(1.0);
   const [pointSize, setPointSize] = useState(0.05);
+  
+  // Black Hole State
   const [blackHoleMass, setBlackHoleMass] = useState(10);
-  const [starCount, setStarCount] = useState(5000);
+  const [starCount, setStarCount] = useState(10000);
+  const [accretionDisk, setAccretionDisk] = useState(true);
+  const [observerMotion, setObserverMotion] = useState(true);
+  const [observerDistance, setObserverDistance] = useState(11);
+  const [aberration, setAberration] = useState(true);
+  const [beaming, setBeaming] = useState(true);
+  const [dopplerShift, setDopplerShift] = useState(true);
+  const [gravitationalTimeDilation, setGravitationalTimeDilation] = useState(true);
+  const [lorentzContraction, setLorentzContraction] = useState(true);
+
 
   const handleNChange = (newN: number) => {
     setN(newN);
@@ -73,32 +84,46 @@ export default function Home() {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <Controls
-              n={n}
-              l={l}
-              m={m}
-              bohrView={bohrView}
-              density={density}
-              onNChange={handleNChange}
-              onLChange={handleLChange}
-              onMChange={handleMChange}
-              onBohrViewChange={setBohrView}
-              onDensityChange={setDensity}
-              particleType={particleType}
-              onParticleTypeChange={setParticleType}
-              wavelength={wavelength}
-              onWavelengthChange={setWavelength}
-              colorScale={colorScale}
-              onColorScaleChange={setColorScale}
-              pointSize={pointSize}
-              onPointSizeChange={setPointSize}
-              blackHoleMass={blackHoleMass}
-              onBlackHoleMassChange={setBlackHoleMass}
-              starCount={starCount}
-              onStarCountChange={setStarCount}
-            />
-          </SidebarGroup>
+          <Controls
+            n={n}
+            l={l}
+            m={m}
+            bohrView={bohrView}
+            density={density}
+            onNChange={handleNChange}
+            onLChange={handleLChange}
+            onMChange={handleMChange}
+            onBohrViewChange={setBohrView}
+            onDensityChange={setDensity}
+            particleType={particleType}
+            onParticleTypeChange={setParticleType}
+            wavelength={wavelength}
+            onWavelengthChange={setWavelength}
+            colorScale={colorScale}
+            onColorScaleChange={setColorScale}
+            pointSize={pointSize}
+            onPointSizeChange={setPointSize}
+            blackHoleMass={blackHoleMass}
+            onBlackHoleMassChange={setBlackHoleMass}
+            starCount={starCount}
+            onStarCountChange={setStarCount}
+            accretionDisk={accretionDisk}
+            onAccretionDiskChange={setAccretionDisk}
+            observerMotion={observerMotion}
+            onObserverMotionChange={setObserverMotion}
+            observerDistance={observerDistance}
+            onObserverDistanceChange={setObserverDistance}
+            aberration={aberration}
+            onAberrationChange={setAberration}
+            beaming={beaming}
+            onBeamingChange={setBeaming}
+            dopplerShift={dopplerShift}
+            onDopplerShiftChange={setDopplerShift}
+            gravitationalTimeDilation={gravitationalTimeDilation}
+            onGravitationalTimeDilationChange={setGravitationalTimeDilation}
+            lorentzContraction={lorentzContraction}
+            onLorentzContractionChange={setLorentzContraction}
+          />
         </SidebarContent>
         <SidebarFooter>
           <p className="text-xs text-muted-foreground p-4 text-center">
@@ -126,7 +151,9 @@ export default function Home() {
           pointSize={pointSize}
           blackHoleMass={blackHoleMass}
           starCount={starCount}
-          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}-${blackHoleMass}-${starCount}`}
+          accretionDisk={accretionDisk}
+          observerDistance={observerDistance}
+          key={`${n}-${l}-${m}-${density}-${bohrView}-${particleType}-${wavelength}-${colorScale}-${pointSize}-${blackHoleMass}-${starCount}-${accretionDisk}-${observerDistance}`}
         />
       </SidebarInset>
     </SidebarProvider>
