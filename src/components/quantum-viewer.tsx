@@ -71,6 +71,7 @@ const QuantumViewer = ({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
+    controls.zoomSpeed = 2.0;
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
