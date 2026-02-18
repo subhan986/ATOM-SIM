@@ -159,7 +159,7 @@ const TesseractViewer = ({ rotationSpeedXY, rotationSpeedZW }: TesseractViewerPr
 
     }, [rotationSpeedXY, rotationSpeedZW]);
 
-    return <div ref={mountRef} className="w-full h-full flex-1" />;
+    return <div ref={mountRef} className="w-full flex-1" />;
 };
 
 export default TesseractViewer;

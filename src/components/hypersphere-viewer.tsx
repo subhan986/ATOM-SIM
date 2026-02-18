@@ -185,7 +185,7 @@ const HypersphereViewer = ({ animationSpeed, density, pointSize }: HypersphereVi
 
     }, [animationSpeed, density, pointSize]);
 
-    return <div ref={mountRef} className="w-full h-full flex-1" />;
+    return <div ref={mountRef} className="w-full flex-1" />;
 };
 
 export default HypersphereViewer;
