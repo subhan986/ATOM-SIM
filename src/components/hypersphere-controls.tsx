@@ -9,19 +9,15 @@ import { Globe, SlidersHorizontal } from 'lucide-react';
 type HypersphereControlsProps = {
   animationSpeed: number;
   onAnimationSpeedChange: (value: number) => void;
-  dotDensity: number;
-  onDotDensityChange: (value: number) => void;
-  dotSize: number;
-  onDotSizeChange: (value: number) => void;
+  density: number;
+  onDensityChange: (value: number) => void;
 };
 
 export function HypersphereControls({
   animationSpeed,
   onAnimationSpeedChange,
-  dotDensity,
-  onDotDensityChange,
-  dotSize,
-  onDotSizeChange,
+  density,
+  onDensityChange,
 }: HypersphereControlsProps) {
   return (
     <div className="space-y-4 p-2">
@@ -45,25 +41,14 @@ export function HypersphereControls({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="density-slider">Dot Density: {dotDensity.toLocaleString()}</Label>
+            <Label htmlFor="density-slider">Line Density: {density.toLocaleString()}</Label>
             <Slider
               id="density-slider"
               min={1000}
               max={50000}
               step={1000}
-              value={[dotDensity]}
-              onValueChange={(value) => onDotDensityChange(value[0])}
-            />
-          </div>
-           <div className="space-y-2">
-            <Label htmlFor="dot-size-slider">Dot Size: {dotSize.toFixed(3)}</Label>
-            <Slider
-              id="dot-size-slider"
-              min={0.005}
-              max={0.05}
-              step={0.001}
-              value={[dotSize]}
-              onValueChange={(value) => onDotSizeChange(value[0])}
+              value={[density]}
+              onValueChange={(value) => onDensityChange(value[0])}
             />
           </div>
         </CardContent>

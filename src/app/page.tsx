@@ -89,8 +89,7 @@ export default function Home() {
 
   // Hypersphere states
   const [hypersphereAnimationSpeed, setHypersphereAnimationSpeed] = useState(1.0);
-  const [hypersphereDotDensity, setHypersphereDotDensity] = useState(20000);
-  const [hypersphereDotSize, setHypersphereDotSize] = useState(0.015);
+  const [hypersphereDensity, setHypersphereDensity] = useState(20000);
 
 
   const handleNChange = (newN: number) => {
@@ -181,10 +180,8 @@ export default function Home() {
             <HypersphereControls
                 animationSpeed={hypersphereAnimationSpeed}
                 onAnimationSpeedChange={setHypersphereAnimationSpeed}
-                dotDensity={hypersphereDotDensity}
-                onDotDensityChange={setHypersphereDotDensity}
-                dotSize={hypersphereDotSize}
-                onDotSizeChange={setHypersphereDotSize}
+                density={hypersphereDensity}
+                onDensityChange={setHypersphereDensity}
             />
         ) : null}
         </SidebarContent>
@@ -239,9 +236,8 @@ export default function Home() {
         ) : simulationMode === 'hypersphere' ? (
             <HypersphereViewer
                 animationSpeed={hypersphereAnimationSpeed}
-                dotDensity={hypersphereDotDensity}
-                dotSize={hypersphereDotSize}
-                key={`${hypersphereAnimationSpeed}-${hypersphereDotDensity}-${hypersphereDotSize}`}
+                density={hypersphereDensity}
+                key={`${hypersphereAnimationSpeed}-${hypersphereDensity}`}
             />
         ) : null}
       </SidebarInset>

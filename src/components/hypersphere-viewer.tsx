@@ -6,11 +6,10 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 type HypersphereViewerProps = {
     animationSpeed: number;
-    dotDensity: number;
-    dotSize: number;
+    density: number;
 };
 
-const HypersphereViewer = ({ animationSpeed, dotDensity, dotSize }: HypersphereViewerProps) => {
+const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) => {
     const mountRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -31,36 +30,61 @@ const HypersphereViewer = ({ animationSpeed, dotDensity, dotSize }: HypersphereV
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
 
-        // Generate points on a 4D hypersphere
+        // Generate points and edges for great circles
         const points4D: THREE.Vector4[] = [];
-        for (let i = 0; i < dotDensity; i++) {
-            // Use Gaussian distribution to get uniform points on a 4-sphere
-            const x = Math.random() * 2 - 1;
-            const y = Math.random() * 2 - 1;
-            const z = Math.random() * 2 - 1;
-            const w = Math.random() * 2 - 1;
-            const norm = Math.sqrt(x*x + y*y + z*z + w*w);
-            points4D.push(new THREE.Vector4(x/norm, y/norm, z/norm, w/norm));
+        const edges: number[][] = [];
+        const numCircles = Math.max(6, Math.floor(density / 1000));
+        const pointsPerCircle = 64;
+
+        let pointIndex = 0;
+        for (let i = 0; i < numCircles; i++) {
+            const circlePoints: THREE.Vector4[] = [];
+            for (let j = 0; j < pointsPerCircle; j++) {
+                const angle = (j / pointsPerCircle) * 2 * Math.PI;
+                // Start with a base circle in the xy-plane
+                const p = new THREE.Vector4(Math.cos(angle), Math.sin(angle), 0, 0);
+
+                // Apply a deterministic rotation based on the circle index `i`
+                // This creates different great circles.
+                if (i > 0) {
+                    const rotAngle1 = i * 0.5;
+                    let temp = p.z;
+                    p.z = temp * Math.cos(rotAngle1) - p.w * Math.sin(rotAngle1);
+                    p.w = temp * Math.sin(rotAngle1) + p.w * Math.cos(rotAngle1);
+                    
+                    const rotAngle2 = i * 0.3;
+                    temp = p.x;
+                    p.x = temp * Math.cos(rotAngle2) - p.z * Math.sin(rotAngle2);
+                    p.z = temp * Math.sin(rotAngle2) + p.z * Math.cos(rotAngle2);
+                }
+                circlePoints.push(p);
+            }
+            points4D.push(...circlePoints);
+
+            for (let j = 0; j < pointsPerCircle; j++) {
+                edges.push([pointIndex + j, pointIndex + ((j + 1) % pointsPerCircle)]);
+            }
+            pointIndex += pointsPerCircle;
         }
+
         const initialPoints4D = points4D.map(p => p.clone());
+        const projectedPoints = initialPoints4D.map(() => new THREE.Vector3());
 
-
-        // Points geometry
-        const geometry = new THREE.BufferGeometry();
-        const positions = new Float32Array(dotDensity * 3);
-        const colors = new Float32Array(dotDensity * 3);
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const geometry = new THREE.BufferGeometry().setFromPoints(projectedPoints);
+        const edgeIndices = new Uint16Array(edges.flat());
+        geometry.setIndex(new THREE.BufferAttribute(edgeIndices, 1));
+        const colors = new Float32Array(initialPoints4D.length * 3);
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-        const material = new THREE.PointsMaterial({
-            size: dotSize,
+        const material = new THREE.LineBasicMaterial({
             vertexColors: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
             transparent: true,
+            opacity: 0.7
         });
-        const pointCloud = new THREE.Points(geometry, material);
-        scene.add(pointCloud);
+        const lineSegments = new THREE.LineSegments(geometry, material);
+        scene.add(lineSegments);
 
         const clock = new THREE.Clock();
         let angle = 0;
@@ -77,7 +101,7 @@ const HypersphereViewer = ({ animationSpeed, dotDensity, dotSize }: HypersphereV
             const positionAttribute = geometry.getAttribute('position') as THREE.BufferAttribute;
             const colorAttribute = geometry.getAttribute('color') as THREE.BufferAttribute;
 
-            for (let i = 0; i < dotDensity; i++) {
+            for (let i = 0; i < initialPoints4D.length; i++) {
                 const p4 = initialPoints4D[i].clone();
 
                 // Simple rotation in xw plane
@@ -102,7 +126,7 @@ const HypersphereViewer = ({ animationSpeed, dotDensity, dotSize }: HypersphereV
             
             positionAttribute.needsUpdate = true;
             colorAttribute.needsUpdate = true;
-            pointCloud.rotation.y += delta * 0.1;
+            lineSegments.rotation.y += delta * 0.1;
 
             controls.update();
             renderer.render(scene, camera);
@@ -128,7 +152,7 @@ const HypersphereViewer = ({ animationSpeed, dotDensity, dotSize }: HypersphereV
             material.dispose();
         };
 
-    }, [animationSpeed, dotDensity, dotSize]);
+    }, [animationSpeed, density]);
 
     return <div ref={mountRef} className="w-full h-full flex-1" />;
 };
