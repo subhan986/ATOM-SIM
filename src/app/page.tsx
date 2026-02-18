@@ -16,7 +16,8 @@ import { TesseractControls } from '@/components/mobius-controls';
 import { KleinBottleControls } from '@/components/klein-bottle-controls';
 import { HypersphereControls } from '@/components/hypersphere-controls';
 import { CliffordTorusControls } from '@/components/clifford-torus-controls';
-import { Atom, Box, Droplet, Globe, GitCommit } from 'lucide-react';
+import { WindTunnelControls } from '@/components/wind-tunnel-controls';
+import { Atom, Box, Droplet, Globe, GitCommit, Wind } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -80,6 +81,18 @@ const CliffordTorusViewer = dynamic(() => import('@/components/clifford-torus-vi
     ),
 });
 
+const WindTunnelViewer = dynamic(() => import('@/components/wind-tunnel-viewer'), {
+    ssr: false,
+    loading: () => (
+      <div className="flex-1 flex items-center justify-center bg-background/50">
+        <div className="text-center space-y-4">
+          <p className="text-lg font-medium text-muted-foreground">Loading Wind Tunnel...</p>
+          <Skeleton className="w-full h-64 rounded-md" />
+        </div>
+      </div>
+    ),
+});
+
 
 export default function Home() {
     const [simulationMode, setSimulationMode] = useState('quantum');
@@ -110,6 +123,9 @@ export default function Home() {
   const [cliffordDensity, setCliffordDensity] = useState(50000);
   const [cliffordPointSize, setCliffordPointSize] = useState(0.015);
 
+  // Wind Tunnel states
+  const [flowSpeed, setFlowSpeed] = useState(0.05);
+
 
   const handleNChange = (newN: number) => {
     setN(newN);
@@ -139,6 +155,7 @@ export default function Home() {
     klein: 'Klein Bottle Explorer',
     hypersphere: 'Hypersphere Projection',
     clifford: 'Clifford Torus',
+    windTunnel: 'Wind Tunnel Simulator',
   };
 
   const sidebarTitles: { [key: string]: string } = {
@@ -147,6 +164,7 @@ export default function Home() {
     klein: 'Non-Orientable',
     hypersphere: '4D Sphere',
     clifford: '4D Torus',
+    windTunnel: 'Aerodynamics',
   };
 
   const icons: { [key: string]: React.ReactNode } = {
@@ -155,6 +173,7 @@ export default function Home() {
     klein: <Droplet className="text-primary" />,
     hypersphere: <Globe className="text-primary" />,
     clifford: <GitCommit className="text-primary" />,
+    windTunnel: <Wind className="text-primary" />,
   }
 
   return (
@@ -216,6 +235,11 @@ export default function Home() {
                 pointSize={cliffordPointSize}
                 onPointSizeChange={setCliffordPointSize}
             />
+        ) : simulationMode === 'windTunnel' ? (
+            <WindTunnelControls
+                flowSpeed={flowSpeed}
+                onFlowSpeedChange={setFlowSpeed}
+            />
         ) : null}
         </SidebarContent>
         <SidebarFooter>
@@ -241,6 +265,7 @@ export default function Home() {
                 <SelectItem value="klein">Klein Bottle</SelectItem>
                 <SelectItem value="hypersphere">Hypersphere</SelectItem>
                 <SelectItem value="clifford">Clifford Torus</SelectItem>
+                <SelectItem value="windTunnel">Wind Tunnel</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -280,6 +305,11 @@ export default function Home() {
                 density={cliffordDensity}
                 pointSize={cliffordPointSize}
                 key={`${cliffordAnimationSpeed}-${cliffordDensity}-${cliffordPointSize}`}
+            />
+        ) : simulationMode === 'windTunnel' ? (
+            <WindTunnelViewer 
+                flowSpeed={flowSpeed}
+                key={`${flowSpeed}`}
             />
         ) : null}
       </SidebarInset>
