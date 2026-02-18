@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 type HypersphereViewerProps = {
     animationSpeed: number;
     density: number;
+    pointSize: number;
 };
 
 // Helper function to create a 4D rotation matrix
@@ -45,7 +46,7 @@ const makeRotation4D = (plane: 'xy' | 'xz' | 'xw' | 'yz' | 'yw' | 'zw', angle: n
 };
 
 
-const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) => {
+const HypersphereViewer = ({ animationSpeed, density, pointSize }: HypersphereViewerProps) => {
     const mountRef = useRef<HTMLDivElement>(null);
     const angles = useRef({
         xw: 0,
@@ -72,65 +73,44 @@ const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
 
-        // Generate points and edges for a more structured hypersphere
-        const points4D: THREE.Vector4[] = [];
-        const edges: number[][] = [];
-        const numGreatCircles = Math.max(12, Math.floor(density / 1500));
-        const pointsPerCircle = 64;
+        // Generate points for a hypersphere
+        const initialPoints4D: THREE.Vector4[] = [];
+        const r = 1; // radius
+        const segments = Math.round(Math.cbrt(density));
 
-        let pointIndex = 0;
+        for (let i = 0; i <= segments; i++) {
+            const theta = (i / segments) * Math.PI * 2;
+            for (let j = 0; j <= segments; j++) {
+                const phi = (j / segments) * Math.PI;
+                for (let k = 0; k <= segments; k++) {
+                    const psi = (k / segments) * Math.PI;
 
-        // Create a more structured set of great circles
-        for (let i = 0; i < numGreatCircles; i++) {
-            const circlePoints: THREE.Vector4[] = [];
-            const latAngle = (i / numGreatCircles) * Math.PI;
+                    const x = r * Math.cos(theta) * Math.sin(phi) * Math.sin(psi);
+                    const y = r * Math.sin(theta) * Math.sin(phi) * Math.sin(psi);
+                    const z = r * Math.cos(phi) * Math.sin(psi);
+                    const w = r * Math.cos(psi);
 
-            for (let j = 0; j < pointsPerCircle; j++) {
-                const lonAngle = (j / pointsPerCircle) * 2 * Math.PI;
-
-                // Parametric equation for a 3-sphere (unit hypersphere)
-                const p = new THREE.Vector4(
-                    Math.cos(lonAngle) * Math.sin(latAngle),
-                    Math.sin(lonAngle) * Math.sin(latAngle),
-                    Math.cos(latAngle),
-                    0
-                );
-                
-                // Rotate into the 4th dimension to create great circles
-                const rotAngle = (i / numGreatCircles) * Math.PI * 0.7;
-                const p_rotated = p.clone();
-                const temp_y = p_rotated.y;
-                p_rotated.y = temp_y * Math.cos(rotAngle) - p_rotated.w * Math.sin(rotAngle);
-                p_rotated.w = temp_y * Math.sin(rotAngle) + p_rotated.w * Math.cos(rotAngle);
-
-                circlePoints.push(p_rotated);
+                    initialPoints4D.push(new THREE.Vector4(x, y, z, w));
+                }
             }
-            points4D.push(...circlePoints);
-
-            for (let j = 0; j < pointsPerCircle; j++) {
-                edges.push([pointIndex + j, pointIndex + ((j + 1) % pointsPerCircle)]);
-            }
-            pointIndex += pointsPerCircle;
         }
-
-        const initialPoints4D = points4D.map(p => p.clone());
+        
         const projectedPoints = initialPoints4D.map(() => new THREE.Vector3());
 
         const geometry = new THREE.BufferGeometry().setFromPoints(projectedPoints);
-        const edgeIndices = new Uint16Array(edges.flat());
-        geometry.setIndex(new THREE.BufferAttribute(edgeIndices, 1));
         const colors = new Float32Array(initialPoints4D.length * 3);
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-        const material = new THREE.LineBasicMaterial({
+        const material = new THREE.PointsMaterial({
+            size: pointSize,
             vertexColors: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
             transparent: true,
-            opacity: 0.7
+            opacity: 0.8
         });
-        const lineSegments = new THREE.LineSegments(geometry, material);
-        scene.add(lineSegments);
+        const pointCloud = new THREE.Points(geometry, material);
+        scene.add(pointCloud);
 
         const clock = new THREE.Clock();
 
@@ -203,7 +183,7 @@ const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) 
             material.dispose();
         };
 
-    }, [animationSpeed, density]);
+    }, [animationSpeed, density, pointSize]);
 
     return <div ref={mountRef} className="w-full h-full flex-1" />;
 };

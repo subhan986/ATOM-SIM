@@ -11,6 +11,8 @@ type HypersphereControlsProps = {
   onAnimationSpeedChange: (value: number) => void;
   density: number;
   onDensityChange: (value: number) => void;
+  pointSize: number;
+  onPointSizeChange: (value: number) => void;
 };
 
 export function HypersphereControls({
@@ -18,6 +20,8 @@ export function HypersphereControls({
   onAnimationSpeedChange,
   density,
   onDensityChange,
+  pointSize,
+  onPointSizeChange,
 }: HypersphereControlsProps) {
   return (
     <div className="space-y-4 p-2">
@@ -41,14 +45,25 @@ export function HypersphereControls({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="density-slider">Line Density: {density.toLocaleString()}</Label>
+            <Label htmlFor="density-slider">Point Density: {density.toLocaleString()}</Label>
             <Slider
               id="density-slider"
-              min={1000}
+              min={5000}
               max={50000}
               step={1000}
               value={[density]}
               onValueChange={(value) => onDensityChange(value[0])}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="point-size-slider">Point Size: {pointSize.toFixed(3)}</Label>
+            <Slider
+              id="point-size-slider"
+              min={0.001}
+              max={0.05}
+              step={0.001}
+              value={[pointSize]}
+              onValueChange={(value) => onPointSizeChange(value[0])}
             />
           </div>
         </CardContent>
