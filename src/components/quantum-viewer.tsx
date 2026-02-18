@@ -43,7 +43,7 @@ const QuantumViewer = ({
       0.1,
       5000
     );
-    camera.position.z = 15;
+    camera.position.z = Math.max(12, (5 / 3) * n * n);
 
     // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -140,6 +140,8 @@ const QuantumViewer = ({
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
+
+      orbitalGroup.rotation.y += 0.005;
 
       if (bohrView && bohrElectron && bohrOrbitCurve) {
           const speed = 2 / (n * n);
