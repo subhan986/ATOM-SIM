@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Atom, Box, Droplet, Globe, GitCommit } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import ColorBends from '@/components/color-bends';
 
 export default function LandingPage() {
   return (
@@ -22,8 +23,22 @@ export default function LandingPage() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="w-full py-20 md:py-24 lg:py-32 xl:py-48 bg-gradient-to-br from-background to-secondary/50">
-          <div className="container px-4 md:px-6 text-center">
+        <section className="relative w-full py-20 md:py-24 lg:py-32 xl:py-48 overflow-hidden">
+          <div className="absolute inset-0 z-0">
+            <ColorBends
+              colors={["#2172f3", "#1d3557", "#020817"]}
+              rotation={45}
+              speed={0.1}
+              scale={1.5}
+              frequency={0.8}
+              warpStrength={0.6}
+              mouseInfluence={0.15}
+              parallax={0.1}
+              noise={0.0}
+              transparent={false}
+            />
+          </div>
+          <div className="container relative z-10 px-4 md:px-6 text-center">
             <div className="space-y-4">
               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl/none">
                 Explore the Fabric of Reality
