@@ -119,18 +119,24 @@ const WindTunnelViewer = ({ flowSpeed, shape }: WindTunnelViewerProps) => {
                 if (shape === 'cube') radius = 1.3;
                 if (shape === 'torus') radius = 1.4;
 
-                const influenceRadius = radius * 2;
+                const influenceRadius = radius * 3;
                 if (dist < influenceRadius) {
                     const falloff = Math.pow(1 - dist / influenceRadius, 2);
-                    const force = (drag * flowSpeed * 20.0 * falloff) / (dist + 0.1);
+                    const force = (drag * flowSpeed * 40.0 * falloff) / (dist + 0.1);
                     
+                    // If particle is in front of the object, apply a braking force
+                    if (dx < 0) {
+                        x -= force * Math.abs(dx) / dist * 0.5; // Slow down x movement
+                    }
+
                     y += dy * force;
                     z += dz * force;
 
                     // Turbulence
-                    if (dx > 0) {
-                        const turbulence = drag * falloff * 0.2;
-                        x += (Math.random() - 0.5) * turbulence;
+                    if (dx > 0) { // If behind the object
+                        const turbulence = drag * falloff * 0.4;
+                         // Add a small vacuum effect to pull particles into the wake
+                        x -= flowSpeed * falloff * 0.8;
                         y += (Math.random() - 0.5) * turbulence;
                         z += (Math.random() - 0.5) * turbulence;
                     }
