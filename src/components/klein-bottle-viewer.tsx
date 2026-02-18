@@ -52,11 +52,11 @@ const KleinBottleViewer = ({ animationSpeed, wireframe }: KleinBottleViewerProps
         controls.enableDamping = true;
 
         // Lighting
-        scene.add(new THREE.AmbientLight(0x404040, 2));
-        const pointLight = new THREE.PointLight(0xffffff, 1.5);
+        scene.add(new THREE.AmbientLight(0xffffff, 3));
+        const pointLight = new THREE.PointLight(0xffffff, 2.5);
         pointLight.position.set(15, 15, 15);
         scene.add(pointLight);
-        const pointLight2 = new THREE.PointLight(0xffffff, 1);
+        const pointLight2 = new THREE.PointLight(0xffffff, 2);
         pointLight2.position.set(-15, -15, -15);
         scene.add(pointLight2);
 
@@ -75,11 +75,15 @@ const KleinBottleViewer = ({ animationSpeed, wireframe }: KleinBottleViewerProps
 
 
         // Material
-        const material = new THREE.MeshPhongMaterial({
+        const material = new THREE.MeshPhysicalMaterial({
+            transmission: 1.0,
+            roughness: 0.1,
+            metalness: 0.0,
+            ior: 1.5,
+            thickness: 1.0,
             side: THREE.DoubleSide,
             vertexColors: true,
             wireframe: wireframe,
-            shininess: 50
         });
 
         const kleinBottle = new THREE.Mesh(geometry, material);
