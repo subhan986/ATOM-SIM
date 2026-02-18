@@ -45,10 +45,10 @@ const TesseractViewer = dynamic(() => import('@/components/mobius-viewer'), {
 const KleinBottleViewer = dynamic(() => import('@/components/klein-bottle-viewer'), {
     ssr: false,
     loading: () => (
-      <div className="flex-1 flex items-center justify-center bg-background/50">
+      <div className="flex-1 flex items-center justify-center bg-black">
         <div className="text-center space-y-4">
           <p className="text-lg font-medium text-muted-foreground">Loading Bottle Viewer...</p>
-          <Skeleton className="w-64 h-64 rounded-lg" />
+          <Skeleton className="w-64 h-64 rounded-lg bg-gray-800" />
         </div>
       </div>
     ),
@@ -73,7 +73,6 @@ export default function Home() {
   
   // Klein bottle states
   const [kleinAnimationSpeed, setKleinAnimationSpeed] = useState(0.5);
-  const [kleinWireframe, setKleinWireframe] = useState(false);
 
 
   const handleNChange = (newN: number) => {
@@ -156,8 +155,6 @@ export default function Home() {
             <KleinBottleControls
                 animationSpeed={kleinAnimationSpeed}
                 onAnimationSpeedChange={setKleinAnimationSpeed}
-                wireframe={kleinWireframe}
-                onWireframeChange={setKleinWireframe}
             />
         )}
         </SidebarContent>
@@ -206,8 +203,7 @@ export default function Home() {
         ) : (
             <KleinBottleViewer
                 animationSpeed={kleinAnimationSpeed}
-                wireframe={kleinWireframe}
-                key={`${kleinAnimationSpeed}-${kleinWireframe}`}
+                key={`${kleinAnimationSpeed}`}
             />
         )}
       </SidebarInset>

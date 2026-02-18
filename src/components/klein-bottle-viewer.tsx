@@ -7,29 +7,32 @@ import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeom
 
 type KleinBottleViewerProps = {
     animationSpeed: number;
-    wireframe: boolean;
 };
 
-// Parametric function for a Klein bottle
-const kleinBottleFunction = (u: number, v: number, target: THREE.Vector3) => {
-    u *= Math.PI;
-    v *= 2 * Math.PI;
+// Parametric function for a standard Klein bottle immersion
+const kleinBottleFunction = (u_raw: number, v_raw: number, target: THREE.Vector3) => {
+    const u = u_raw * 2 * Math.PI;
+    const v = v_raw * 2 * Math.PI;
 
-    u = u * 2;
+    const r = 4 * (1 - Math.cos(u) / 2);
+  
     let x, y, z;
+  
     if (u < Math.PI) {
-        x = 3 * Math.cos(u) * (1 + Math.sin(u)) + (2 * (1 - Math.cos(u) / 2)) * Math.cos(u) * Math.cos(v);
-        y = 8 * Math.sin(u) + (2 * (1 - Math.cos(u) / 2)) * Math.sin(u) * Math.cos(v);
+      x = 6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(u) * Math.cos(v);
+      y = 16 * Math.sin(u) + r * Math.sin(u) * Math.cos(v);
     } else {
-        x = 3 * Math.cos(u) * (1 + Math.sin(u)) + (2 * (1 - Math.cos(u) / 2)) * Math.cos(v + Math.PI);
-        y = 8 * Math.sin(u);
+      x = 6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(v + Math.PI);
+      y = 16 * Math.sin(u);
     }
-    z = (2 * (1 - Math.cos(u) / 2)) * Math.sin(v);
-
-    target.set(x, y, z).multiplyScalar(0.5);
+  
+    z = r * Math.sin(v);
+    
+    target.set(x, y, z).multiplyScalar(0.1);
 };
 
-const KleinBottleViewer = ({ animationSpeed, wireframe }: KleinBottleViewerProps) => {
+
+const KleinBottleViewer = ({ animationSpeed }: KleinBottleViewerProps) => {
     const mountRef = useRef<HTMLDivElement>(null);
     const bottleRef = useRef<THREE.Mesh>();
 
@@ -41,53 +44,30 @@ const KleinBottleViewer = ({ animationSpeed, wireframe }: KleinBottleViewerProps
         // Scene, Camera, Renderer
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
-        camera.position.set(0, 0, 25);
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        camera.position.set(0, 5, 35);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
         renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setClearColor(0x000000);
         currentMount.appendChild(renderer.domElement);
 
         // Controls
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
 
-        // Lighting
-        scene.add(new THREE.AmbientLight(0xffffff, 3));
-        const pointLight = new THREE.PointLight(0xffffff, 2.5);
-        pointLight.position.set(15, 15, 15);
-        scene.add(pointLight);
-        const pointLight2 = new THREE.PointLight(0xffffff, 2);
-        pointLight2.position.set(-15, -15, -15);
-        scene.add(pointLight2);
-
         // Geometry
-        const geometry = new ParametricGeometry(kleinBottleFunction, 50, 50);
-
-        // Add vertex colors for a rainbow effect
-        const colors: number[] = [];
-        const color = new THREE.Color();
-        const positions = geometry.attributes.position;
-        for (let i = 0; i < positions.count; i++) {
-            color.setHSL(positions.getY(i) / 10 + 0.5, 1.0, 0.5);
-            colors.push(color.r, color.g, color.b);
-        }
-        geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-
+        const geometry = new ParametricGeometry(kleinBottleFunction, 60, 60);
 
         // Material
-        const material = new THREE.MeshPhysicalMaterial({
-            transmission: 1.0,
-            roughness: 0.1,
-            metalness: 0.0,
-            ior: 1.5,
-            thickness: 1.0,
-            side: THREE.DoubleSide,
-            vertexColors: true,
-            wireframe: wireframe,
+        const material = new THREE.MeshBasicMaterial({
+            color: 0x00ddff,
+            wireframe: true,
         });
 
         const kleinBottle = new THREE.Mesh(geometry, material);
         bottleRef.current = kleinBottle;
+        // Orient it to match the picture
+        kleinBottle.rotation.x = -Math.PI / 2;
         scene.add(kleinBottle);
 
         const clock = new THREE.Clock();
@@ -97,8 +77,8 @@ const KleinBottleViewer = ({ animationSpeed, wireframe }: KleinBottleViewerProps
             const delta = clock.getDelta();
 
             if (bottleRef.current) {
-                bottleRef.current.rotation.y += delta * animationSpeed * 0.2;
-                bottleRef.current.rotation.x += delta * animationSpeed * 0.1;
+                // Rotate around the vertical axis
+                bottleRef.current.rotation.z += delta * animationSpeed * 0.2;
             }
 
             controls.update();
@@ -125,7 +105,7 @@ const KleinBottleViewer = ({ animationSpeed, wireframe }: KleinBottleViewerProps
             material.dispose();
         };
 
-    }, [animationSpeed, wireframe]);
+    }, [animationSpeed]);
 
     return <div ref={mountRef} className="w-full h-full flex-1" />;
 };
