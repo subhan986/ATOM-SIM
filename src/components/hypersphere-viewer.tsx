@@ -9,8 +9,50 @@ type HypersphereViewerProps = {
     density: number;
 };
 
+// Helper function to create a 4D rotation matrix
+const makeRotation4D = (plane: 'xy' | 'xz' | 'xw' | 'yz' | 'yw' | 'zw', angle: number): THREE.Matrix4 => {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const matrix = new THREE.Matrix4().identity();
+
+    switch (plane) {
+        case 'xy':
+            matrix.elements[0] = c; matrix.elements[1] = -s;
+            matrix.elements[4] = s; matrix.elements[5] = c;
+            break;
+        case 'xz':
+            matrix.elements[0] = c; matrix.elements[2] = -s;
+            matrix.elements[8] = s; matrix.elements[10] = c;
+            break;
+        case 'xw':
+            matrix.elements[0] = c; matrix.elements[3] = -s;
+            matrix.elements[12] = s; matrix.elements[15] = c;
+            break;
+        case 'yz':
+            matrix.elements[5] = c; matrix.elements[6] = -s;
+            matrix.elements[9] = s; matrix.elements[10] = c;
+            break;
+        case 'yw':
+            matrix.elements[5] = c; matrix.elements[7] = -s;
+            matrix.elements[13] = s; matrix.elements[15] = c;
+            break;
+        case 'zw':
+            matrix.elements[10] = c; matrix.elements[11] = -s;
+            matrix.elements[14] = s; matrix.elements[15] = c;
+            break;
+    }
+    return matrix;
+};
+
+
 const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) => {
     const mountRef = useRef<HTMLDivElement>(null);
+    const angles = useRef({
+        xw: 0,
+        yz: 0,
+        xy: 0,
+        zw: 0,
+    });
 
     useEffect(() => {
         if (!mountRef.current) return;
@@ -30,34 +72,38 @@ const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
 
-        // Generate points and edges for great circles
+        // Generate points and edges for a more structured hypersphere
         const points4D: THREE.Vector4[] = [];
         const edges: number[][] = [];
-        const numCircles = Math.max(6, Math.floor(density / 1000));
+        const numGreatCircles = Math.max(12, Math.floor(density / 1500));
         const pointsPerCircle = 64;
 
         let pointIndex = 0;
-        for (let i = 0; i < numCircles; i++) {
-            const circlePoints: THREE.Vector4[] = [];
-            for (let j = 0; j < pointsPerCircle; j++) {
-                const angle = (j / pointsPerCircle) * 2 * Math.PI;
-                // Start with a base circle in the xy-plane
-                const p = new THREE.Vector4(Math.cos(angle), Math.sin(angle), 0, 0);
 
-                // Apply a deterministic rotation based on the circle index `i`
-                // This creates different great circles.
-                if (i > 0) {
-                    const rotAngle1 = i * 0.5;
-                    let temp = p.z;
-                    p.z = temp * Math.cos(rotAngle1) - p.w * Math.sin(rotAngle1);
-                    p.w = temp * Math.sin(rotAngle1) + p.w * Math.cos(rotAngle1);
-                    
-                    const rotAngle2 = i * 0.3;
-                    temp = p.x;
-                    p.x = temp * Math.cos(rotAngle2) - p.z * Math.sin(rotAngle2);
-                    p.z = temp * Math.sin(rotAngle2) + p.z * Math.cos(rotAngle2);
-                }
-                circlePoints.push(p);
+        // Create a more structured set of great circles
+        for (let i = 0; i < numGreatCircles; i++) {
+            const circlePoints: THREE.Vector4[] = [];
+            const latAngle = (i / numGreatCircles) * Math.PI;
+
+            for (let j = 0; j < pointsPerCircle; j++) {
+                const lonAngle = (j / pointsPerCircle) * 2 * Math.PI;
+
+                // Parametric equation for a 3-sphere (unit hypersphere)
+                const p = new THREE.Vector4(
+                    Math.cos(lonAngle) * Math.sin(latAngle),
+                    Math.sin(lonAngle) * Math.sin(latAngle),
+                    Math.cos(latAngle),
+                    0
+                );
+                
+                // Rotate into the 4th dimension to create great circles
+                const rotAngle = (i / numGreatCircles) * Math.PI * 0.7;
+                const p_rotated = p.clone();
+                const temp_y = p_rotated.y;
+                p_rotated.y = temp_y * Math.cos(rotAngle) - p_rotated.w * Math.sin(rotAngle);
+                p_rotated.w = temp_y * Math.sin(rotAngle) + p_rotated.w * Math.cos(rotAngle);
+
+                circlePoints.push(p_rotated);
             }
             points4D.push(...circlePoints);
 
@@ -87,31 +133,37 @@ const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) 
         scene.add(lineSegments);
 
         const clock = new THREE.Clock();
-        let angle = 0;
 
         const animate = () => {
             animationFrameId = requestAnimationFrame(animate);
             const delta = clock.getDelta();
-            angle += delta * animationSpeed * 0.5;
+            
+            // Update rotation angles for multiple planes
+            const speed = animationSpeed * 0.2;
+            angles.current.xw += delta * speed * 1.0;
+            angles.current.yz += delta * speed * 0.7;
+            angles.current.xy += delta * speed * 0.5;
+            angles.current.zw += delta * speed * 0.3;
 
-            // Rotate points in 4D (e.g., in the xw plane)
-            const cos = Math.cos(angle);
-            const sin = Math.sin(angle);
+            const rotXW = makeRotation4D('xw', angles.current.xw);
+            const rotYZ = makeRotation4D('yz', angles.current.yz);
+            const rotXY = makeRotation4D('xy', angles.current.xy);
+            const rotZW = makeRotation4D('zw', angles.current.zw);
+
+            const totalRotation = new THREE.Matrix4()
+                .multiply(rotXW)
+                .multiply(rotYZ)
+                .multiply(rotXY)
+                .multiply(rotZW);
 
             const positionAttribute = geometry.getAttribute('position') as THREE.BufferAttribute;
             const colorAttribute = geometry.getAttribute('color') as THREE.BufferAttribute;
 
             for (let i = 0; i < initialPoints4D.length; i++) {
-                const p4 = initialPoints4D[i].clone();
-
-                // Simple rotation in xw plane
-                const x = p4.x * cos - p4.w * sin;
-                const w = p4.x * sin + p4.w * cos;
-                p4.x = x;
-                p4.w = w;
+                const p4 = initialPoints4D[i].clone().applyMatrix4(totalRotation);
 
                 // Stereographic projection
-                const scale = 1 / (1.5 - p4.w); // Project from a point at w=1.5
+                const scale = 1 / (2 - p4.w); // Project from a point at w=2
                 const x3 = p4.x * scale;
                 const y3 = p4.y * scale;
                 const z3 = p4.z * scale;
@@ -120,14 +172,13 @@ const HypersphereViewer = ({ animationSpeed, density }: HypersphereViewerProps) 
 
                 // Color based on w coordinate
                 const color = new THREE.Color();
-                color.setHSL(0.5 + p4.w * 0.5, 1.0, 0.5);
+                color.setHSL(0.6 + p4.w * 0.3, 0.9, 0.6);
                 colorAttribute.setXYZ(i, color.r, color.g, color.b);
             }
             
             positionAttribute.needsUpdate = true;
             colorAttribute.needsUpdate = true;
-            lineSegments.rotation.y += delta * 0.1;
-
+            
             controls.update();
             renderer.render(scene, camera);
         };
