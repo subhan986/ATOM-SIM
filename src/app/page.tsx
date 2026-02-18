@@ -16,9 +16,10 @@ import { TesseractControls } from '@/components/mobius-controls';
 import { KleinBottleControls } from '@/components/klein-bottle-controls';
 import { HypersphereControls } from '@/components/hypersphere-controls';
 import { CliffordTorusControls } from '@/components/clifford-torus-controls';
-import { Atom, Box, Droplet, Globe, GitCommit } from 'lucide-react';
+import { Atom, Box, Droplet, Globe, GitCommit, Mouse } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const QuantumViewer = dynamic(() => import('@/components/quantum-viewer'), {
   ssr: false,
@@ -103,7 +104,7 @@ export default function Home() {
   // Hypersphere states
   const [hypersphereAnimationSpeed, setHypersphereAnimationSpeed] = useState(1.0);
   const [hypersphereDensity, setHypersphereDensity] = useState(30000);
-  const [hyperspherePointSize, setHyperspherePointSize] = useState(0.02);
+  const [hyperspherePointSize, setHyperspherePointSize] = useState(0.001);
 
   // Clifford Torus states
   const [cliffordAnimationSpeed, setCliffordAnimationSpeed] = useState(1.0);
@@ -282,6 +283,19 @@ export default function Home() {
                 key={`${cliffordAnimationSpeed}-${cliffordDensity}-${cliffordPointSize}`}
             />
         ) : null}
+        <Card className="absolute bottom-4 right-4 text-xs w-52 z-10 bg-background/80 backdrop-blur-sm border-border/50">
+            <CardHeader className="p-3">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                    <Mouse className="w-4 h-4" />
+                    3D Controls
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="p-3 pt-0 space-y-1">
+                <p><span className="font-bold">Rotate:</span> Left-click + Drag</p>
+                <p><span className="font-bold">Pan:</span> Right-click + Drag</p>
+                <p><span className="font-bold">Zoom:</span> Scroll Wheel</p>
+            </CardContent>
+        </Card>
       </SidebarInset>
     </SidebarProvider>
   );
