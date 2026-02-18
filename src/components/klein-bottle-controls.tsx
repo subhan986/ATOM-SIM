@@ -19,12 +19,12 @@ export function KleinBottleControls({
     <div className="space-y-4 p-2">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle className="flex items-center gap-2">
             <SlidersHorizontal size={20} />
             Bottle Parameters
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="speed-slider">Animation Speed: {animationSpeed.toFixed(1)}</Label>
             <Slider

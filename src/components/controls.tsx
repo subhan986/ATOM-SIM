@@ -48,12 +48,12 @@ export function Controls({
     <div className="space-y-4 p-2">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle className="flex items-center gap-2">
             <Waves size={20} />
             Quantum Numbers
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="n-slider">Principal (n): {n}</Label>
             <Slider
@@ -96,12 +96,12 @@ export function Controls({
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle className="flex items-center gap-2">
             <SlidersHorizontal size={20} />
             Visualization
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4">
           <div className="space-y-3">
             <Label htmlFor="density-slider">
               Point Density: {density.toLocaleString()}
