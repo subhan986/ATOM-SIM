@@ -18,9 +18,9 @@ const PenroseViewer = ({ animationSpeed }: PenroseViewerProps) => {
     let animationFrameId: number;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1a1a1a);
+    scene.background = new THREE.Color(0xdedede); // Neutral background
 
-    const camera = new THREE.PerspectiveCamera(30, currentMount.clientWidth / currentMount.clientHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(25, currentMount.clientWidth / currentMount.clientHeight, 0.1, 100);
     // Position the camera to create the illusion
     camera.position.set(10.5, 10.5, 10.5);
     camera.lookAt(0, 2, 0);
@@ -29,6 +29,7 @@ const PenroseViewer = ({ animationSpeed }: PenroseViewerProps) => {
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Softer shadows
     currentMount.appendChild(renderer.domElement);
 
     // Controls are disabled for rotation to preserve the illusion
@@ -36,12 +37,20 @@ const PenroseViewer = ({ animationSpeed }: PenroseViewerProps) => {
     controls.enableRotate = false;
     controls.enablePan = false;
     controls.target.set(0, 2, 0);
+    controls.minDistance = 5;
+    controls.maxDistance = 40;
     
     // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const light = new THREE.DirectionalLight(0xffffff, 0.8);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x404040, 0.9));
+    const light = new THREE.DirectionalLight(0xffffff, 1.2);
     light.position.set(10, 20, 15);
     light.castShadow = true;
+    light.shadow.camera.top = 10;
+    light.shadow.camera.bottom = -10;
+    light.shadow.camera.left = -10;
+    light.shadow.camera.right = 10;
+    light.shadow.camera.near = 0.5;
+    light.shadow.camera.far = 50;
     scene.add(light);
     
     // Penrose Triangle
@@ -49,8 +58,8 @@ const PenroseViewer = ({ animationSpeed }: PenroseViewerProps) => {
     groupRef.current = group;
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0x9370DB, // MediumPurple
-        roughness: 0.3,
+        color: 0xffffff, // White/light gray color
+        roughness: 0.9,
         metalness: 0.1,
     });
     
@@ -103,7 +112,11 @@ const PenroseViewer = ({ animationSpeed }: PenroseViewerProps) => {
         scene.traverse(obj => {
           if (obj instanceof THREE.Mesh) {
             obj.geometry.dispose();
-            obj.material.dispose();
+            if (Array.isArray(obj.material)) {
+                obj.material.forEach(material => material.dispose());
+            } else {
+                obj.material.dispose();
+            }
           }
         });
     };

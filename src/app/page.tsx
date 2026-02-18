@@ -15,8 +15,7 @@ import { Controls } from '@/components/controls';
 import { TesseractControls } from '@/components/mobius-controls';
 import { KleinBottleControls } from '@/components/klein-bottle-controls';
 import { PenroseControls } from '@/components/penrose-controls';
-import { CalabiYauControls } from '@/components/calabi-yau-controls';
-import { Atom, Box, Droplet, Puzzle, BrainCircuit } from 'lucide-react';
+import { Atom, Box, Droplet, Puzzle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -68,18 +67,6 @@ const PenroseViewer = dynamic(() => import('@/components/penrose-viewer'), {
     ),
 });
 
-const CalabiYauViewer = dynamic(() => import('@/components/calabi-yau-viewer'), {
-    ssr: false,
-    loading: () => (
-      <div className="flex-1 flex items-center justify-center bg-background/50">
-        <div className="text-center space-y-4">
-          <p className="text-lg font-medium text-muted-foreground">Loading Manifold...</p>
-          <Skeleton className="w-64 h-64 rounded-full" />
-        </div>
-      </div>
-    ),
-});
-
 
 export default function Home() {
     const [simulationMode, setSimulationMode] = useState('quantum');
@@ -102,11 +89,6 @@ export default function Home() {
 
   // Penrose states
   const [penroseAnimationSpeed, setPenroseAnimationSpeed] = useState(0.5);
-
-  // Calabi-Yau states
-  const [calabiYauAnimationSpeed, setCalabiYauAnimationSpeed] = useState(0.3);
-  const [calabiParamA, setCalabiParamA] = useState(1.0);
-  const [calabiParamB, setCalabiParamB] = useState(1.5);
 
 
   const handleNChange = (newN: number) => {
@@ -136,7 +118,6 @@ export default function Home() {
     tesseract: 'Tesseract Simulator',
     klein: 'Klein Bottle Explorer',
     penrose: 'Penrose Triangle Illusion',
-    'calabi-yau': 'Calabi-Yau Manifold Explorer',
   };
 
   const sidebarTitles: { [key: string]: string } = {
@@ -144,7 +125,6 @@ export default function Home() {
     tesseract: '4D Explorer',
     klein: 'Non-Orientable',
     penrose: 'Impossible Objects',
-    'calabi-yau': 'Hidden Dimensions',
   };
 
   const icons: { [key: string]: React.ReactNode } = {
@@ -152,7 +132,6 @@ export default function Home() {
     tesseract: <Box className="text-primary" />,
     klein: <Droplet className="text-primary" />,
     penrose: <Puzzle className="text-primary" />,
-    'calabi-yau': <BrainCircuit className="text-primary" />,
   }
 
   return (
@@ -201,16 +180,7 @@ export default function Home() {
                 animationSpeed={penroseAnimationSpeed}
                 onAnimationSpeedChange={setPenroseAnimationSpeed}
             />
-        ) : (
-            <CalabiYauControls
-                animationSpeed={calabiYauAnimationSpeed}
-                onAnimationSpeedChange={setCalabiYauAnimationSpeed}
-                paramA={calabiParamA}
-                onParamAChange={setCalabiParamA}
-                paramB={calabiParamB}
-                onParamBChange={setCalabiParamB}
-            />
-        )}
+        ) : null}
         </SidebarContent>
         <SidebarFooter>
           <p className="text-xs text-muted-foreground p-4 text-center">
@@ -234,7 +204,6 @@ export default function Home() {
                 <SelectItem value="tesseract">Tesseract</SelectItem>
                 <SelectItem value="klein">Klein Bottle</SelectItem>
                 <SelectItem value="penrose">Penrose Triangle</SelectItem>
-                <SelectItem value="calabi-yau">Calabi-Yau Manifold</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -266,14 +235,7 @@ export default function Home() {
                 animationSpeed={penroseAnimationSpeed}
                 key={`${penroseAnimationSpeed}`}
             />
-        ) : (
-            <CalabiYauViewer
-                animationSpeed={calabiYauAnimationSpeed}
-                paramA={calabiParamA}
-                paramB={calabiParamB}
-                key={`${calabiYauAnimationSpeed}-${calabiParamA}-${calabiParamB}`}
-            />
-        )}
+        ) : null}
       </SidebarInset>
     </SidebarProvider>
   );
