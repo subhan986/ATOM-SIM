@@ -13,7 +13,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Controls } from '@/components/controls';
 import { TesseractControls } from '@/components/mobius-controls';
-import { Atom, Box } from 'lucide-react';
+import { KleinBottleControls } from '@/components/klein-bottle-controls';
+import { Atom, Box, Droplet } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -41,9 +42,23 @@ const TesseractViewer = dynamic(() => import('@/components/mobius-viewer'), {
     ),
   });
 
+const KleinBottleViewer = dynamic(() => import('@/components/klein-bottle-viewer'), {
+    ssr: false,
+    loading: () => (
+      <div className="flex-1 flex items-center justify-center bg-background/50">
+        <div className="text-center space-y-4">
+          <p className="text-lg font-medium text-muted-foreground">Loading Bottle Viewer...</p>
+          <Skeleton className="w-64 h-64 rounded-lg" />
+        </div>
+      </div>
+    ),
+});
+
+
 export default function Home() {
     const [simulationMode, setSimulationMode] = useState('quantum');
 
+  // Quantum states
   const [n, setN] = useState(3);
   const [l, setL] = useState(2);
   const [m, setM] = useState(0);
@@ -52,8 +67,14 @@ export default function Home() {
   const [colorScale, setColorScale] = useState(1.0);
   const [pointSize, setPointSize] = useState(0.05);
 
+  // Tesseract states
   const [rotationSpeedXY, setRotationSpeedXY] = useState(1.0);
   const [rotationSpeedZW, setRotationSpeedZW] = useState(0.5);
+  
+  // Klein bottle states
+  const [kleinAnimationSpeed, setKleinAnimationSpeed] = useState(0.5);
+  const [kleinWireframe, setKleinWireframe] = useState(false);
+
 
   const handleNChange = (newN: number) => {
     setN(newN);
@@ -80,20 +101,29 @@ export default function Home() {
   const titles: { [key: string]: string } = {
     quantum: 'Interactive Quantum Simulator',
     tesseract: 'Tesseract Simulator',
+    klein: 'Klein Bottle Explorer',
   };
+
+  const sidebarTitles: { [key: string]: string } = {
+    quantum: 'QuantumOrbitals 3D',
+    tesseract: '4D Explorer',
+    klein: 'Non-Orientable',
+  };
+
+  const icons: { [key: string]: React.ReactNode } = {
+    quantum: <Atom className="text-primary" />,
+    tesseract: <Box className="text-primary" />,
+    klein: <Droplet className="text-primary" />,
+  }
 
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
-            {simulationMode === 'quantum' ? (
-                <Atom className="text-primary" />
-            ) : (
-                <Box className="text-primary" />
-            )}
+            {icons[simulationMode]}
             <h2 className="font-semibold text-lg">
-                {simulationMode === 'quantum' ? 'QuantumOrbitals 3D' : '4D Explorer'}
+                {sidebarTitles[simulationMode]}
             </h2>
           </div>
         </SidebarHeader>
@@ -115,12 +145,19 @@ export default function Home() {
             pointSize={pointSize}
             onPointSizeChange={setPointSize}
           />
-          ) : (
+          ) : simulationMode === 'tesseract' ? (
             <TesseractControls 
                 rotationSpeedXY={rotationSpeedXY}
                 onRotationSpeedXYChange={setRotationSpeedXY}
                 rotationSpeedZW={rotationSpeedZW}
                 onRotationSpeedZWChange={setRotationSpeedZW}
+            />
+        ) : (
+            <KleinBottleControls
+                animationSpeed={kleinAnimationSpeed}
+                onAnimationSpeedChange={setKleinAnimationSpeed}
+                wireframe={kleinWireframe}
+                onWireframeChange={setKleinWireframe}
             />
         )}
         </SidebarContent>
@@ -144,6 +181,7 @@ export default function Home() {
               <SelectContent>
                 <SelectItem value="quantum">Quantum Orbitals</SelectItem>
                 <SelectItem value="tesseract">Tesseract</SelectItem>
+                <SelectItem value="klein">Klein Bottle</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -159,11 +197,17 @@ export default function Home() {
             pointSize={pointSize}
             key={`${n}-${l}-${m}-${density}-${bohrView}-${colorScale}-${pointSize}`}
             />
-        ) : (
+        ) : simulationMode === 'tesseract' ? (
             <TesseractViewer 
                 rotationSpeedXY={rotationSpeedXY}
                 rotationSpeedZW={rotationSpeedZW}
                 key={`${rotationSpeedXY}-${rotationSpeedZW}`}
+            />
+        ) : (
+            <KleinBottleViewer
+                animationSpeed={kleinAnimationSpeed}
+                wireframe={kleinWireframe}
+                key={`${kleinAnimationSpeed}-${kleinWireframe}`}
             />
         )}
       </SidebarInset>
