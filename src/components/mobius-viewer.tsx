@@ -29,31 +29,50 @@ const MobiusViewer = ({
 
     // Camera
     const camera = new THREE.PerspectiveCamera(
-      75,
+      60, // A slightly narrower FOV can feel less distorted
       currentMount.clientWidth / currentMount.clientHeight,
       0.1,
       100
     );
-    camera.position.z = 8;
-    camera.position.y = 2;
+    camera.position.set(0, 4, 8); // Start from a higher angle
 
     // Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.shadowMap.enabled = true; // Enable shadows for more depth
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     currentMount.appendChild(renderer.domElement);
 
     // Controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
+    controls.minDistance = 3;
+    controls.maxDistance = 30;
 
     // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
     scene.add(ambientLight);
-    const pointLight = new THREE.PointLight(0xffffff, 1.5);
-    pointLight.position.set(5, 5, 5);
+    
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    directionalLight.position.set(5, 10, 7.5);
+    directionalLight.castShadow = true;
+    scene.add(directionalLight);
+
+    const pointLight = new THREE.PointLight(0xffffff, 0.8);
+    pointLight.position.set(-5, -5, -5);
     scene.add(pointLight);
+    
+    // Ground plane to receive shadows
+    const groundGeom = new THREE.PlaneGeometry(50, 50);
+    const groundMat = new THREE.ShadowMaterial({ opacity: 0.3 });
+    const ground = new THREE.Mesh(groundGeom, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -5;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
 
     // Mobius Strip
     const mobiusFunction = (u: number, v: number, target: THREE.Vector3) => {
@@ -79,24 +98,30 @@ const MobiusViewer = ({
     const totalVertices = (segments + 1) * (segments + 1);
 
     for (let i = 0; i < totalVertices; i++) {
-        // 'u' corresponds to the inner loop of geometry creation, which runs along the strip's length
         const u_norm = (i % (segments + 1)) / segments;
-        color.setHSL(u_norm, 1.0, 0.5); // Rainbow gradient based on u
+        color.setHSL(u_norm * 0.7 + 0.5, 0.8, 0.6); // Use a nicer part of the HSL spectrum
         colors.push(color.r, color.g, color.b);
     }
     
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    
+    // The geometry needs normals for lighting to work correctly
+    geometry.computeVertexNormals();
 
     const material = new THREE.MeshStandardMaterial({
         side: THREE.DoubleSide,
-        vertexColors: true
+        vertexColors: true,
+        roughness: 0.6,
+        metalness: 0.2
     });
     const mobiusStrip = new THREE.Mesh(geometry, material);
+    mobiusStrip.castShadow = true;
+    mobiusStrip.receiveShadow = true;
     scene.add(mobiusStrip);
 
     // Particle moving on the strip
     const particleGeometry = new THREE.SphereGeometry(0.1, 16, 16);
-    const particleMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const particleMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 });
     const particle = new THREE.Mesh(particleGeometry, particleMaterial);
     scene.add(particle);
 
@@ -105,10 +130,6 @@ const MobiusViewer = ({
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
-
-      // Animate the strip
-      mobiusStrip.rotation.x += 0.001;
-      mobiusStrip.rotation.y += 0.002;
       
       // Animate the particle along the surface
       const particleU = (elapsedTime * 0.1) % 1; // Loop over time
@@ -137,6 +158,8 @@ const MobiusViewer = ({
       }
       geometry.dispose();
       material.dispose();
+      groundGeom.dispose();
+      groundMat.dispose();
       particleGeometry.dispose();
       particleMaterial.dispose();
       scene.traverse(object => {
