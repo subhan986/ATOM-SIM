@@ -14,7 +14,8 @@ import {
 import { Controls } from '@/components/controls';
 import { TesseractControls } from '@/components/mobius-controls';
 import { KleinBottleControls } from '@/components/klein-bottle-controls';
-import { Atom, Box, Droplet } from 'lucide-react';
+import { PenroseControls } from '@/components/penrose-controls';
+import { Atom, Box, Droplet, Puzzle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -54,6 +55,18 @@ const KleinBottleViewer = dynamic(() => import('@/components/klein-bottle-viewer
     ),
 });
 
+const PenroseViewer = dynamic(() => import('@/components/penrose-viewer'), {
+    ssr: false,
+    loading: () => (
+      <div className="flex-1 flex items-center justify-center bg-background/50">
+        <div className="text-center space-y-4">
+          <p className="text-lg font-medium text-muted-foreground">Loading Illusion...</p>
+          <Skeleton className="w-64 h-64 rounded-md" />
+        </div>
+      </div>
+    ),
+});
+
 
 export default function Home() {
     const [simulationMode, setSimulationMode] = useState('quantum');
@@ -73,6 +86,9 @@ export default function Home() {
   
   // Klein bottle states
   const [kleinAnimationSpeed, setKleinAnimationSpeed] = useState(0.5);
+
+  // Penrose states
+  const [penroseAnimationSpeed, setPenroseAnimationSpeed] = useState(0.5);
 
 
   const handleNChange = (newN: number) => {
@@ -101,18 +117,21 @@ export default function Home() {
     quantum: 'Interactive Quantum Simulator',
     tesseract: 'Tesseract Simulator',
     klein: 'Klein Bottle Explorer',
+    penrose: 'Penrose Triangle Illusion',
   };
 
   const sidebarTitles: { [key: string]: string } = {
     quantum: 'QuantumOrbitals 3D',
     tesseract: '4D Explorer',
     klein: 'Non-Orientable',
+    penrose: 'Impossible Objects',
   };
 
   const icons: { [key: string]: React.ReactNode } = {
     quantum: <Atom className="text-primary" />,
     tesseract: <Box className="text-primary" />,
     klein: <Droplet className="text-primary" />,
+    penrose: <Puzzle className="text-primary" />,
   }
 
   return (
@@ -151,10 +170,15 @@ export default function Home() {
                 rotationSpeedZW={rotationSpeedZW}
                 onRotationSpeedZWChange={setRotationSpeedZW}
             />
-        ) : (
+        ) : simulationMode === 'klein' ? (
             <KleinBottleControls
                 animationSpeed={kleinAnimationSpeed}
                 onAnimationSpeedChange={setKleinAnimationSpeed}
+            />
+        ) : (
+            <PenroseControls
+                animationSpeed={penroseAnimationSpeed}
+                onAnimationSpeedChange={setPenroseAnimationSpeed}
             />
         )}
         </SidebarContent>
@@ -179,6 +203,7 @@ export default function Home() {
                 <SelectItem value="quantum">Quantum Orbitals</SelectItem>
                 <SelectItem value="tesseract">Tesseract</SelectItem>
                 <SelectItem value="klein">Klein Bottle</SelectItem>
+                <SelectItem value="penrose">Penrose Triangle</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -200,10 +225,15 @@ export default function Home() {
                 rotationSpeedZW={rotationSpeedZW}
                 key={`${rotationSpeedXY}-${rotationSpeedZW}`}
             />
-        ) : (
+        ) : simulationMode === 'klein' ? (
             <KleinBottleViewer
                 animationSpeed={kleinAnimationSpeed}
                 key={`${kleinAnimationSpeed}`}
+            />
+        ) : (
+            <PenroseViewer
+                animationSpeed={penroseAnimationSpeed}
+                key={`${penroseAnimationSpeed}`}
             />
         )}
       </SidebarInset>
