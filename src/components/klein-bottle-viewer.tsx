@@ -23,7 +23,7 @@ const kleinBottleFunction = (u_raw: number, v_raw: number, target: THREE.Vector3
       y = 16 * Math.sin(u) + r * Math.sin(u) * Math.cos(v);
     } else {
       x = 6 * Math.cos(u) * (1 + Math.sin(u)) + r * Math.cos(v + Math.PI);
-      y = 16 * Math.sin(u);
+      y = 16 * Math.sin(u) + r * Math.sin(u) * Math.cos(v + Math.PI);
     }
   
     z = r * Math.sin(v);
