@@ -3,183 +3,163 @@
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { ParametricGeometry } from 'three/examples/jsm/geometries/ParametricGeometry.js';
 
-type MobiusViewerProps = {
-  twists: number;
-  width: number;
-  segments: number;
+// Tesseract vertices in 4D. A hypercube centered at the origin.
+const vertices4D = [
+    { x: -1, y: -1, z: -1, w: -1 },
+    { x: 1, y: -1, z: -1, w: -1 },
+    { x: 1, y: 1, z: -1, w: -1 },
+    { x: -1, y: 1, z: -1, w: -1 },
+    { x: -1, y: -1, z: 1, w: -1 },
+    { x: 1, y: -1, z: 1, w: -1 },
+    { x: 1, y: 1, z: 1, w: -1 },
+    { x: -1, y: 1, z: 1, w: -1 },
+    { x: -1, y: -1, z: -1, w: 1 },
+    { x: 1, y: -1, z: -1, w: 1 },
+    { x: 1, y: 1, z: -1, w: 1 },
+    { x: -1, y: 1, z: -1, w: 1 },
+    { x: -1, y: -1, z: 1, w: 1 },
+    { x: 1, y: -1, z: 1, w: 1 },
+    { x: 1, y: 1, z: 1, w: 1 },
+    { x: -1, y: 1, z: 1, w: 1 },
+];
+
+// Edges connecting the vertices
+const edges = [
+    [0, 1], [1, 2], [2, 3], [3, 0], // inner cube back face
+    [4, 5], [5, 6], [6, 7], [7, 4], // inner cube front face
+    [0, 4], [1, 5], [2, 6], [3, 7], // inner cube connectors
+    [8, 9], [9, 10], [10, 11], [11, 8], // outer cube back face
+    [12, 13], [13, 14], [14, 15], [15, 12], // outer cube front face
+    [8, 12], [9, 13], [10, 14], [11, 15], // outer cube connectors
+    [0, 8], [1, 9], [2, 10], [3, 11], // connectors between cubes
+    [4, 12], [5, 13], [6, 14], [7, 15],
+];
+
+type TesseractViewerProps = {
+    rotationSpeedXY: number;
+    rotationSpeedZW: number;
 };
 
-const MobiusViewer = ({
-  twists,
-  width,
-  segments,
-}: MobiusViewerProps) => {
-  const mountRef = useRef<HTMLDivElement>(null);
+const TesseractViewer = ({ rotationSpeedXY, rotationSpeedZW }: TesseractViewerProps) => {
+    const mountRef = useRef<HTMLDivElement>(null);
+    const angle = useRef({ xy: 0, zw: 0, yz: 0, xz: 0, xw: 0, yw: 0 });
 
-  useEffect(() => {
-    if (!mountRef.current) return;
+    useEffect(() => {
+        if (!mountRef.current) return;
+        const currentMount = mountRef.current;
+        let animationFrameId: number;
 
-    const currentMount = mountRef.current;
-    let animationFrameId: number;
+        // Scene, Camera, Renderer
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
+        camera.position.z = 3.5;
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        currentMount.appendChild(renderer.domElement);
 
-    // Scene
-    const scene = new THREE.Scene();
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(
-      60, // A slightly narrower FOV can feel less distorted
-      currentMount.clientWidth / currentMount.clientHeight,
-      0.1,
-      100
-    );
-    camera.position.set(0, 4, 8); // Start from a higher angle
+        const points3D = vertices4D.map(() => new THREE.Vector3());
 
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.shadowMap.enabled = true; // Enable shadows for more depth
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    currentMount.appendChild(renderer.domElement);
+        // Tesseract lines
+        const lineGeometry = new THREE.BufferGeometry().setFromPoints(points3D);
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 });
+        const edgeIndices = new Uint16Array(edges.flat());
+        lineGeometry.setIndex(new THREE.BufferAttribute(edgeIndices, 1));
+        const tesseractLines = new THREE.LineSegments(lineGeometry, lineMaterial);
+        scene.add(tesseractLines);
 
-    // Controls
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.minDistance = 3;
-    controls.maxDistance = 30;
-
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-    scene.add(ambientLight);
-    
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
-    directionalLight.position.set(5, 10, 7.5);
-    directionalLight.castShadow = true;
-    scene.add(directionalLight);
-
-    const pointLight = new THREE.PointLight(0xffffff, 0.8);
-    pointLight.position.set(-5, -5, -5);
-    scene.add(pointLight);
-    
-    // Ground plane to receive shadows
-    const groundGeom = new THREE.PlaneGeometry(50, 50);
-    const groundMat = new THREE.ShadowMaterial({ opacity: 0.3 });
-    const ground = new THREE.Mesh(groundGeom, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -5;
-    ground.receiveShadow = true;
-    scene.add(ground);
+        // Tesseract vertices
+        const pointsGeometry = new THREE.BufferGeometry().setFromPoints(points3D);
+        const pointsMaterial = new THREE.PointsMaterial({ color: 0x00ffff, size: 0.1 });
+        const tesseractPoints = new THREE.Points(pointsGeometry, pointsMaterial);
+        scene.add(tesseractPoints);
 
 
-    // Mobius Strip
-    const mobiusFunction = (u: number, v: number, target: THREE.Vector3) => {
-        // u is in range [0, 1], v is in range [0, 1]
-        const U = u * 2 * Math.PI; // Map u to [0, 2*PI] for the main loop
-        const V = v * 2 - 1; // Map v to [-1, 1] for the width
-        
-        const R = 3; // Main radius of the strip
-        const halfWidth = width / 2;
+        const animate = () => {
+            animationFrameId = requestAnimationFrame(animate);
 
-        const x = (R + halfWidth * V * Math.cos(twists * U / 2)) * Math.cos(U);
-        const y = (R + halfWidth * V * Math.cos(twists * U / 2)) * Math.sin(U);
-        const z = halfWidth * V * Math.sin(twists * U / 2);
-        
-        target.set(x, y, z);
-    };
+            // 4D Rotation - apply multiple rotations
+            angle.current.xy += rotationSpeedXY * 0.0005;
+            angle.current.zw += rotationSpeedZW * 0.0005;
+            angle.current.xw += 0.001; // Add some constant rotation for more dynamism
+            angle.current.yz += 0.0007;
 
-    const geometry = new ParametricGeometry(mobiusFunction, segments, segments);
-    
-    // Add vertex colors
-    const colors = [];
-    const color = new THREE.Color();
-    const totalVertices = (segments + 1) * (segments + 1);
+            const rotatedVertices = vertices4D.map(v => {
+                let p = { ...v };
+                let temp;
 
-    for (let i = 0; i < totalVertices; i++) {
-        const u_norm = (i % (segments + 1)) / segments;
-        color.setHSL(u_norm * 0.7 + 0.5, 0.8, 0.6); // Use a nicer part of the HSL spectrum
-        colors.push(color.r, color.g, color.b);
-    }
-    
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    
-    // The geometry needs normals for lighting to work correctly
-    geometry.computeVertexNormals();
+                // XY rotation
+                temp = p.x;
+                p.x = temp * Math.cos(angle.current.xy) - p.y * Math.sin(angle.current.xy);
+                p.y = temp * Math.sin(angle.current.xy) + p.y * Math.cos(angle.current.xy);
 
-    const material = new THREE.MeshStandardMaterial({
-        side: THREE.DoubleSide,
-        vertexColors: true,
-        roughness: 0.6,
-        metalness: 0.2
-    });
-    const mobiusStrip = new THREE.Mesh(geometry, material);
-    mobiusStrip.castShadow = true;
-    mobiusStrip.receiveShadow = true;
-    scene.add(mobiusStrip);
+                // ZW rotation
+                temp = p.z;
+                p.z = temp * Math.cos(angle.current.zw) - p.w * Math.sin(angle.current.zw);
+                p.w = temp * Math.sin(angle.current.zw) + p.w * Math.cos(angle.current.zw);
+                
+                // XW rotation
+                temp = p.x;
+                p.x = temp * Math.cos(angle.current.xw) - p.w * Math.sin(angle.current.xw);
+                p.w = temp * Math.sin(angle.current.xw) + p.w * Math.cos(angle.current.xw);
+                
+                // YZ rotation
+                temp = p.y;
+                p.y = temp * Math.cos(angle.current.yz) - p.z * Math.sin(angle.current.yz);
+                p.z = temp * Math.sin(angle.current.yz) + p.z * Math.cos(angle.current.yz);
 
-    // Particle moving on the strip
-    const particleGeometry = new THREE.SphereGeometry(0.1, 16, 16);
-    const particleMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2 });
-    const particle = new THREE.Mesh(particleGeometry, particleMaterial);
-    scene.add(particle);
+                return p;
+            });
 
-    // Animation loop
-    const clock = new THREE.Clock();
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      const elapsedTime = clock.getElapsedTime();
-      
-      // Animate the particle along the surface
-      const particleU = (elapsedTime * 0.1) % 1; // Loop over time
-      const particleV = 0.5; // Centerline
-      mobiusFunction(particleU, particleV, particle.position);
+            // 4D to 3D Projection
+            const projectionDistance = 2.5;
+            const projectedPoints = rotatedVertices.map(v => {
+                const w_proj = 1 / (projectionDistance - v.w);
+                return new THREE.Vector3(
+                    v.x * w_proj * 1.5,
+                    v.y * w_proj * 1.5,
+                    v.z * w_proj * 1.5
+                );
+            });
+            
+            tesseractLines.geometry.setFromPoints(projectedPoints);
+            tesseractPoints.geometry.setFromPoints(projectedPoints);
+            
+            controls.update();
+            renderer.render(scene, camera);
+        };
+        animate();
 
-      controls.update();
-      renderer.render(scene, camera);
-    };
-    animate();
+        // Resize handler
+        const handleResize = () => {
+            camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
+        };
+        window.addEventListener('resize', handleResize);
 
-    // Resize handler
-    const handleResize = () => {
-      camera.aspect = currentMount.clientWidth / currentMount.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
-    };
-    window.addEventListener('resize', handleResize);
+        // Cleanup
+        return () => {
+            cancelAnimationFrame(animationFrameId);
+            window.removeEventListener('resize', handleResize);
+            if (currentMount && renderer.domElement) {
+                currentMount.removeChild(renderer.domElement);
+            }
+            lineGeometry.dispose();
+            lineMaterial.dispose();
+            pointsGeometry.dispose();
+            pointsMaterial.dispose();
+            scene.remove(tesseractLines);
+            scene.remove(tesseractPoints);
+        };
 
-    // Cleanup
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
-      if (currentMount && renderer.domElement) {
-        currentMount.removeChild(renderer.domElement);
-      }
-      geometry.dispose();
-      material.dispose();
-      groundGeom.dispose();
-      groundMat.dispose();
-      particleGeometry.dispose();
-      particleMaterial.dispose();
-      scene.traverse(object => {
-        if (
-          object instanceof THREE.Mesh ||
-          object instanceof THREE.Points ||
-          object instanceof THREE.Line
-        ) {
-          object.geometry.dispose();
-          if (Array.isArray(object.material)) {
-            object.material.forEach((material) => material.dispose());
-          } else if (object.material) {
-            object.material.dispose();
-          }
-        }
-      });
-    };
-  }, [twists, width, segments]);
+    }, [rotationSpeedXY, rotationSpeedZW]);
 
-  return <div ref={mountRef} className="w-full h-full flex-1" />;
+    return <div ref={mountRef} className="w-full h-full flex-1" />;
 };
 
-export default MobiusViewer;
+export default TesseractViewer;

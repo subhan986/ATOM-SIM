@@ -12,8 +12,8 @@ import {
   SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Controls } from '@/components/controls';
-import { MobiusControls } from '@/components/mobius-controls';
-import { Atom, InfinityIcon } from 'lucide-react';
+import { TesseractControls } from '@/components/mobius-controls';
+import { Atom, Box } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -29,12 +29,12 @@ const QuantumViewer = dynamic(() => import('@/components/quantum-viewer'), {
   ),
 });
 
-const MobiusViewer = dynamic(() => import('@/components/mobius-viewer'), {
+const TesseractViewer = dynamic(() => import('@/components/mobius-viewer'), {
     ssr: false,
     loading: () => (
       <div className="flex-1 flex items-center justify-center bg-background/50">
         <div className="text-center space-y-4">
-          <p className="text-lg font-medium text-muted-foreground">Loading 3D Viewer...</p>
+          <p className="text-lg font-medium text-muted-foreground">Loading 4D Viewer...</p>
           <Skeleton className="w-64 h-64 rounded-md" />
         </div>
       </div>
@@ -52,9 +52,8 @@ export default function Home() {
   const [colorScale, setColorScale] = useState(1.0);
   const [pointSize, setPointSize] = useState(0.05);
 
-  const [twists, setTwists] = useState(1);
-  const [width, setWidth] = useState(1);
-  const [segments, setSegments] = useState(100);
+  const [rotationSpeedXY, setRotationSpeedXY] = useState(1.0);
+  const [rotationSpeedZW, setRotationSpeedZW] = useState(0.5);
 
   const handleNChange = (newN: number) => {
     setN(newN);
@@ -80,7 +79,7 @@ export default function Home() {
 
   const titles: { [key: string]: string } = {
     quantum: 'Interactive Quantum Simulator',
-    mobius: 'Möbius Strip Simulator',
+    tesseract: 'Tesseract Simulator',
   };
 
   return (
@@ -91,10 +90,10 @@ export default function Home() {
             {simulationMode === 'quantum' ? (
                 <Atom className="text-primary" />
             ) : (
-                <InfinityIcon className="text-primary" />
+                <Box className="text-primary" />
             )}
             <h2 className="font-semibold text-lg">
-                {simulationMode === 'quantum' ? 'QuantumOrbitals 3D' : 'Topology Explorer'}
+                {simulationMode === 'quantum' ? 'QuantumOrbitals 3D' : '4D Explorer'}
             </h2>
           </div>
         </SidebarHeader>
@@ -117,13 +116,11 @@ export default function Home() {
             onPointSizeChange={setPointSize}
           />
           ) : (
-            <MobiusControls 
-                twists={twists}
-                onTwistsChange={setTwists}
-                width={width}
-                onWidthChange={setWidth}
-                segments={segments}
-                onSegmentsChange={setSegments}
+            <TesseractControls 
+                rotationSpeedXY={rotationSpeedXY}
+                onRotationSpeedXYChange={setRotationSpeedXY}
+                rotationSpeedZW={rotationSpeedZW}
+                onRotationSpeedZWChange={setRotationSpeedZW}
             />
         )}
         </SidebarContent>
@@ -146,7 +143,7 @@ export default function Home() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="quantum">Quantum Orbitals</SelectItem>
-                <SelectItem value="mobius">Möbius Strip</SelectItem>
+                <SelectItem value="tesseract">Tesseract</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -163,11 +160,10 @@ export default function Home() {
             key={`${n}-${l}-${m}-${density}-${bohrView}-${colorScale}-${pointSize}`}
             />
         ) : (
-            <MobiusViewer 
-                twists={twists}
-                width={width}
-                segments={segments}
-                key={`${twists}-${width}-${segments}`}
+            <TesseractViewer 
+                rotationSpeedXY={rotationSpeedXY}
+                rotationSpeedZW={rotationSpeedZW}
+                key={`${rotationSpeedXY}-${rotationSpeedZW}`}
             />
         )}
       </SidebarInset>
