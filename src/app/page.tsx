@@ -15,7 +15,8 @@ import { Controls } from '@/components/controls';
 import { TesseractControls } from '@/components/mobius-controls';
 import { KleinBottleControls } from '@/components/klein-bottle-controls';
 import { HypersphereControls } from '@/components/hypersphere-controls';
-import { Atom, Box, Droplet, Globe } from 'lucide-react';
+import { CliffordTorusControls } from '@/components/clifford-torus-controls';
+import { Atom, Box, Droplet, Globe, GitCommit } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -67,6 +68,18 @@ const HypersphereViewer = dynamic(() => import('@/components/hypersphere-viewer'
     ),
 });
 
+const CliffordTorusViewer = dynamic(() => import('@/components/clifford-torus-viewer'), {
+    ssr: false,
+    loading: () => (
+      <div className="flex-1 flex items-center justify-center bg-background/50">
+        <div className="text-center space-y-4">
+          <p className="text-lg font-medium text-muted-foreground">Loading Torus...</p>
+          <Skeleton className="w-64 h-64 rounded-full" />
+        </div>
+      </div>
+    ),
+});
+
 
 export default function Home() {
     const [simulationMode, setSimulationMode] = useState('quantum');
@@ -91,6 +104,11 @@ export default function Home() {
   const [hypersphereAnimationSpeed, setHypersphereAnimationSpeed] = useState(1.0);
   const [hypersphereDensity, setHypersphereDensity] = useState(30000);
   const [hyperspherePointSize, setHyperspherePointSize] = useState(0.02);
+
+  // Clifford Torus states
+  const [cliffordAnimationSpeed, setCliffordAnimationSpeed] = useState(1.0);
+  const [cliffordDensity, setCliffordDensity] = useState(50000);
+  const [cliffordPointSize, setCliffordPointSize] = useState(0.015);
 
 
   const handleNChange = (newN: number) => {
@@ -120,6 +138,7 @@ export default function Home() {
     tesseract: 'Tesseract Simulator',
     klein: 'Klein Bottle Explorer',
     hypersphere: 'Hypersphere Projection',
+    clifford: 'Clifford Torus',
   };
 
   const sidebarTitles: { [key: string]: string } = {
@@ -127,6 +146,7 @@ export default function Home() {
     tesseract: '4D Explorer',
     klein: 'Non-Orientable',
     hypersphere: '4D Sphere',
+    clifford: '4D Torus',
   };
 
   const icons: { [key: string]: React.ReactNode } = {
@@ -134,6 +154,7 @@ export default function Home() {
     tesseract: <Box className="text-primary" />,
     klein: <Droplet className="text-primary" />,
     hypersphere: <Globe className="text-primary" />,
+    clifford: <GitCommit className="text-primary" />,
   }
 
   return (
@@ -186,6 +207,15 @@ export default function Home() {
                 pointSize={hyperspherePointSize}
                 onPointSizeChange={setHyperspherePointSize}
             />
+        ) : simulationMode === 'clifford' ? (
+            <CliffordTorusControls
+                animationSpeed={cliffordAnimationSpeed}
+                onAnimationSpeedChange={setCliffordAnimationSpeed}
+                density={cliffordDensity}
+                onDensityChange={setCliffordDensity}
+                pointSize={cliffordPointSize}
+                onPointSizeChange={setCliffordPointSize}
+            />
         ) : null}
         </SidebarContent>
         <SidebarFooter>
@@ -210,6 +240,7 @@ export default function Home() {
                 <SelectItem value="tesseract">Tesseract</SelectItem>
                 <SelectItem value="klein">Klein Bottle</SelectItem>
                 <SelectItem value="hypersphere">Hypersphere</SelectItem>
+                <SelectItem value="clifford">Clifford Torus</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -242,6 +273,13 @@ export default function Home() {
                 density={hypersphereDensity}
                 pointSize={hyperspherePointSize}
                 key={`${hypersphereAnimationSpeed}-${hypersphereDensity}-${hyperspherePointSize}`}
+            />
+        ) : simulationMode === 'clifford' ? (
+            <CliffordTorusViewer
+                animationSpeed={cliffordAnimationSpeed}
+                density={cliffordDensity}
+                pointSize={cliffordPointSize}
+                key={`${cliffordAnimationSpeed}-${cliffordDensity}-${cliffordPointSize}`}
             />
         ) : null}
       </SidebarInset>
