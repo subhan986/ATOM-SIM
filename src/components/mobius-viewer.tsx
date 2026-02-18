@@ -49,40 +49,54 @@ const MobiusViewer = ({
     controls.dampingFactor = 0.05;
 
     // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
     scene.add(ambientLight);
-    const pointLight = new THREE.PointLight(0xffffff, 1);
+    const pointLight = new THREE.PointLight(0xffffff, 1.5);
     pointLight.position.set(5, 5, 5);
     scene.add(pointLight);
 
     // Mobius Strip
     const mobiusFunction = (u: number, v: number, target: THREE.Vector3) => {
         // u is in range [0, 1], v is in range [0, 1]
-        const U = u * 2 - 1; // Map u to [-1, 1]
-        const V = v * 2 * Math.PI; // Map v to [0, 2*PI]
+        const U = u * 2 * Math.PI; // Map u to [0, 2*PI] for the main loop
+        const V = v * 2 - 1; // Map v to [-1, 1] for the width
         
         const R = 3; // Main radius of the strip
         const halfWidth = width / 2;
 
-        const x = (R + halfWidth * U * Math.cos(twists * V / 2)) * Math.cos(V);
-        const y = (R + halfWidth * U * Math.cos(twists * V / 2)) * Math.sin(V);
-        const z = halfWidth * U * Math.sin(twists * V / 2);
+        const x = (R + halfWidth * V * Math.cos(twists * U / 2)) * Math.cos(U);
+        const y = (R + halfWidth * V * Math.cos(twists * U / 2)) * Math.sin(U);
+        const z = halfWidth * V * Math.sin(twists * U / 2);
         
         target.set(x, y, z);
     };
 
     const geometry = new ParametricGeometry(mobiusFunction, segments, segments);
+    
+    // Add vertex colors
+    const colors = [];
+    const color = new THREE.Color();
+    const totalVertices = (segments + 1) * (segments + 1);
+
+    for (let i = 0; i < totalVertices; i++) {
+        // 'u' corresponds to the inner loop of geometry creation, which runs along the strip's length
+        const u_norm = (i % (segments + 1)) / segments;
+        color.setHSL(u_norm, 1.0, 0.5); // Rainbow gradient based on u
+        colors.push(color.r, color.g, color.b);
+    }
+    
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
     const material = new THREE.MeshStandardMaterial({
-        color: 0x22aaff,
         side: THREE.DoubleSide,
-        wireframe: true,
+        vertexColors: true
     });
     const mobiusStrip = new THREE.Mesh(geometry, material);
     scene.add(mobiusStrip);
 
     // Particle moving on the strip
     const particleGeometry = new THREE.SphereGeometry(0.1, 16, 16);
-    const particleMaterial = new THREE.MeshBasicMaterial({ color: 0xff4444 });
+    const particleMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const particle = new THREE.Mesh(particleGeometry, particleMaterial);
     scene.add(particle);
 
@@ -97,8 +111,8 @@ const MobiusViewer = ({
       mobiusStrip.rotation.y += 0.002;
       
       // Animate the particle along the surface
-      const particleU = 0.5; // Centerline
-      const particleV = (elapsedTime * 0.1) % 1; // Loop over time
+      const particleU = (elapsedTime * 0.1) % 1; // Loop over time
+      const particleV = 0.5; // Centerline
       mobiusFunction(particleU, particleV, particle.position);
 
       controls.update();
