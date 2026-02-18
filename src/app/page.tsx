@@ -125,6 +125,7 @@ export default function Home() {
 
   // Wind Tunnel states
   const [flowSpeed, setFlowSpeed] = useState(0.05);
+  const [tunnelShape, setTunnelShape] = useState('sphere');
 
 
   const handleNChange = (newN: number) => {
@@ -239,6 +240,8 @@ export default function Home() {
             <WindTunnelControls
                 flowSpeed={flowSpeed}
                 onFlowSpeedChange={setFlowSpeed}
+                selectedShape={tunnelShape}
+                onShapeChange={setTunnelShape}
             />
         ) : null}
         </SidebarContent>
@@ -309,7 +312,8 @@ export default function Home() {
         ) : simulationMode === 'windTunnel' ? (
             <WindTunnelViewer 
                 flowSpeed={flowSpeed}
-                key={`${flowSpeed}`}
+                shape={tunnelShape}
+                key={`${flowSpeed}-${tunnelShape}`}
             />
         ) : null}
       </SidebarInset>

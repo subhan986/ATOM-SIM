@@ -4,16 +4,21 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Wind, SlidersHorizontal } from 'lucide-react';
 
 type WindTunnelControlsProps = {
   flowSpeed: number;
   onFlowSpeedChange: (value: number) => void;
+  selectedShape: string;
+  onShapeChange: (shape: string) => void;
 };
 
 export function WindTunnelControls({
   flowSpeed,
   onFlowSpeedChange,
+  selectedShape,
+  onShapeChange,
 }: WindTunnelControlsProps) {
   return (
     <div className="space-y-4 p-2">
@@ -35,6 +40,23 @@ export function WindTunnelControls({
               value={[flowSpeed]}
               onValueChange={(value) => onFlowSpeedChange(value[0])}
             />
+          </div>
+          <div className="space-y-4">
+            <Label>Object Shape</Label>
+            <RadioGroup value={selectedShape} onValueChange={onShapeChange}>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="sphere" id="r-sphere" />
+                <Label htmlFor="r-sphere">Sphere</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="cube" id="r-cube" />
+                <Label htmlFor="r-cube">Cube</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="torus" id="r-torus" />
+                <Label htmlFor="r-torus">Torus</Label>
+              </div>
+            </RadioGroup>
           </div>
         </CardContent>
       </Card>

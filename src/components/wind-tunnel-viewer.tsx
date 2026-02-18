@@ -6,9 +6,10 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 type WindTunnelViewerProps = {
     flowSpeed: number;
+    shape: string; // 'sphere', 'cube', 'torus'
 };
 
-const WindTunnelViewer = ({ flowSpeed }: WindTunnelViewerProps) => {
+const WindTunnelViewer = ({ flowSpeed, shape }: WindTunnelViewerProps) => {
     const mountRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -18,10 +19,10 @@ const WindTunnelViewer = ({ flowSpeed }: WindTunnelViewerProps) => {
 
         // Scene, Camera, Renderer
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x101010);
+        scene.background = new THREE.Color(0x050505);
         
         const camera = new THREE.PerspectiveCamera(75, currentMount.clientWidth / currentMount.clientHeight, 0.1, 1000);
-        camera.position.set(0, 2, 8);
+        camera.position.set(0, 3, 10);
         
         const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
@@ -32,105 +33,121 @@ const WindTunnelViewer = ({ flowSpeed }: WindTunnelViewerProps) => {
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
 
-        // Light
-        const light = new THREE.DirectionalLight(0xffffff, 1.5);
-        light.position.set(5, 10, 7);
-        scene.add(light);
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-        scene.add(ambientLight);
+        // Lighting
+        const spotLight1 = new THREE.SpotLight(0xffffff, 5);
+        spotLight1.position.set(0, 10, 0);
+        spotLight1.angle = Math.PI / 4;
+        spotLight1.penumbra = 0.8;
+        spotLight1.decay = 2;
+        scene.add(spotLight1);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+        // Wind Tunnel Box
+        const tunnelGeom = new THREE.BoxGeometry(24, 8, 8);
+        const edges = new THREE.EdgesGeometry(tunnelGeom);
+        const tunnel = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 }));
+        scene.add(tunnel);
 
         // Shapes
-        const shapes: { [key: string]: THREE.Mesh } = {};
-        const geometrySphere = new THREE.SphereGeometry(0.7, 32, 32);
-        const geometryCube = new THREE.BoxGeometry(1, 1, 1);
-        const geometryTorus = new THREE.TorusGeometry(0.5, 0.2, 16, 100);
+        const geometries = {
+            sphere: new THREE.SphereGeometry(1, 32, 32),
+            cube: new THREE.BoxGeometry(1.5, 1.5, 1.5),
+            torus: new THREE.TorusGeometry(1, 0.4, 16, 100)
+        };
+        const material = new THREE.MeshStandardMaterial({ color: 0xb0b0b0, metalness: 0.9, roughness: 0.3 });
+        let activeShape = new THREE.Mesh(geometries[shape as keyof typeof geometries], material);
+        scene.add(activeShape);
 
-        const materialSphere = new THREE.MeshStandardMaterial({ color: 0x00aaff, metalness: 0.5, roughness: 0.4 });
-        const materialCube = new THREE.MeshStandardMaterial({ color: 0xff5555, metalness: 0.5, roughness: 0.4 });
-        const materialTorus = new THREE.MeshStandardMaterial({ color: 0x00ff88, metalness: 0.5, roughness: 0.4 });
-
-        shapes.sphere = new THREE.Mesh(geometrySphere, materialSphere);
-        shapes.cube = new THREE.Mesh(geometryCube, materialCube);
-        shapes.torus = new THREE.Mesh(geometryTorus, materialTorus);
-
-        shapes.sphere.position.x = -3;
-        shapes.cube.position.x = 0;
-        shapes.torus.position.x = 3;
-        
-        Object.values(shapes).forEach(shape => scene.add(shape));
-
-        // Particle flow
-        const particleCount = 2000;
+        // Particle streamlines
+        const particleCount = 5000;
         const particlesGeometry = new THREE.BufferGeometry();
         const particlesPosition = new Float32Array(particleCount * 3);
+        const particleInitialState = new Float32Array(particleCount * 2); // To store initial y,z for streamlines
 
         for (let i = 0; i < particleCount; i++) {
-            particlesPosition[i * 3] = Math.random() * 20 - 10; // x
-            particlesPosition[i * 3 + 1] = Math.random() * 4 - 2; // y
-            particlesPosition[i * 3 + 2] = Math.random() * 4 - 2; // z
+            const i3 = i*3;
+            const i2 = i*2;
+            particlesPosition[i3] = Math.random() * 24 - 12; // x
+            const y = Math.random() * 7 - 3.5;
+            const z = Math.random() * 7 - 3.5;
+            particlesPosition[i3 + 1] = y;
+            particlesPosition[i3 + 2] = z;
+            particleInitialState[i2] = y;
+            particleInitialState[i2 + 1] = z;
         }
+
         particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlesPosition, 3));
         const particlesMaterial = new THREE.PointsMaterial({
-            color: 0xaaaaaa,
-            size: 0.03,
+            color: 0xcccccc,
+            size: 0.02,
             transparent: true,
-            opacity: 0.7
+            opacity: 0.5,
+            blending: THREE.AdditiveBlending
         });
         const particles = new THREE.Points(particlesGeometry, particlesMaterial);
         scene.add(particles);
 
         // Drag coefficients approximation
         const dragCoefficients = {
-            SphereGeometry: 0.47,
-            BoxGeometry: 1.05,
-            TorusGeometry: 0.5,
+            sphere: 0.47,
+            cube: 1.05,
+            torus: 0.7,
         };
         
         const animate = () => {
             animationFrameId = requestAnimationFrame(animate);
             const positions = particles.geometry.attributes.position.array as Float32Array;
+            const drag = dragCoefficients[shape as keyof typeof dragCoefficients];
+
+            activeShape.rotation.y += 0.003;
+            activeShape.rotation.x += 0.001;
 
             for (let i = 0; i < particleCount; i++) {
-                let x = positions[i * 3];
-                let y = positions[i * 3 + 1];
-                let z = positions[i * 3 + 2];
+                const i3 = i * 3;
+                let x = positions[i3];
+                let y = positions[i3 + 1];
+                let z = positions[i3 + 2];
 
-                x += flowSpeed; // Flow along +X axis
+                x += flowSpeed * 2.0;
 
-                // Simple collision / drag effect
-                Object.values(shapes).forEach((shape: THREE.Mesh) => {
-                    const dx = x - shape.position.x;
-                    const dy = y - shape.position.y;
-                    const dz = z - shape.position.z;
-                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                const dx = x - activeShape.position.x;
+                const dy = y - activeShape.position.y;
+                const dz = z - activeShape.position.z;
+                const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                
+                let radius = 1.0;
+                if (shape === 'cube') radius = 1.3;
+                if (shape === 'torus') radius = 1.4;
+
+                const influenceRadius = radius * 2;
+                if (dist < influenceRadius) {
+                    const falloff = Math.pow(1 - dist / influenceRadius, 2);
+                    const force = (drag * flowSpeed * 20.0 * falloff) / (dist + 0.1);
                     
-                    let radius = 0.5; // Default radius
-                    if (shape.geometry.type === 'SphereGeometry') radius = (shape.geometry as THREE.SphereGeometry).parameters.radius;
-                    if (shape.geometry.type === 'BoxGeometry') radius = (shape.geometry as THREE.BoxGeometry).parameters.width / 2 * 1.4;
-                    if (shape.geometry.type === 'TorusGeometry') radius = (shape.geometry as THREE.TorusGeometry).parameters.radius + (shape.geometry as THREE.TorusGeometry).parameters.tube;
-                    
-                    if (dist < radius + 0.1) {
-                        const dragC = dragCoefficients[shape.geometry.type as keyof typeof dragCoefficients] || 1.0;
-                        const force = dragC * (flowSpeed * flowSpeed) / (dist * 50);
-                        x -= dx * force;
-                        y -= dy * force;
-                        z -= dz * force;
+                    y += dy * force;
+                    z += dz * force;
+
+                    // Turbulence
+                    if (dx > 0) {
+                        const turbulence = drag * falloff * 0.2;
+                        x += (Math.random() - 0.5) * turbulence;
+                        y += (Math.random() - 0.5) * turbulence;
+                        z += (Math.random() - 0.5) * turbulence;
                     }
-                });
+                }
 
-                if (x > 12) x = -12;
+                if (x > 12) {
+                    const i2 = i * 2;
+                    x = -12;
+                    y = particleInitialState[i2];
+                    z = particleInitialState[i2 + 1];
+                }
 
-                positions[i * 3] = x;
-                positions[i * 3 + 1] = y;
-                positions[i * 3 + 2] = z;
+                positions[i3] = x;
+                positions[i3 + 1] = y;
+                positions[i3 + 2] = z;
             }
             particles.geometry.attributes.position.needsUpdate = true;
-
-            // Rotate shapes for visual flair
-            shapes.torus.rotation.x += 0.01;
-            shapes.torus.rotation.y += 0.005;
-            shapes.cube.rotation.y += 0.005;
-            shapes.sphere.rotation.y += 0.005;
             
             controls.update();
             renderer.render(scene, camera);
@@ -153,17 +170,19 @@ const WindTunnelViewer = ({ flowSpeed }: WindTunnelViewerProps) => {
                 currentMount.removeChild(renderer.domElement);
             }
             scene.traverse((object) => {
-                if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
-                    object.geometry.dispose();
-                    if (Array.isArray(object.material)) {
-                        object.material.forEach(material => material.dispose());
-                    } else {
-                        object.material.dispose();
+                if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line) {
+                    if (object.geometry) object.geometry.dispose();
+                    if (object.material) {
+                        if (Array.isArray(object.material)) {
+                            object.material.forEach(material => material.dispose());
+                        } else {
+                            object.material.dispose();
+                        }
                     }
                 }
             });
         };
-    }, [flowSpeed]);
+    }, [flowSpeed, shape]);
 
     return <div ref={mountRef} className="w-full h-full flex-1" />;
 };
