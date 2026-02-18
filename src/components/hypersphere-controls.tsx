@@ -4,32 +4,32 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { BrainCircuit, SlidersHorizontal } from 'lucide-react';
+import { Globe, SlidersHorizontal } from 'lucide-react';
 
-type CalabiYauControlsProps = {
+type HypersphereControlsProps = {
   animationSpeed: number;
   onAnimationSpeedChange: (value: number) => void;
-  paramA: number;
-  onParamAChange: (value: number) => void;
-  paramB: number;
-  onParamBChange: (value: number) => void;
+  dotDensity: number;
+  onDotDensityChange: (value: number) => void;
+  dotSize: number;
+  onDotSizeChange: (value: number) => void;
 };
 
-export function CalabiYauControls({
+export function HypersphereControls({
   animationSpeed,
   onAnimationSpeedChange,
-  paramA,
-  onParamAChange,
-  paramB,
-  onParamBChange,
-}: CalabiYauControlsProps) {
+  dotDensity,
+  onDotDensityChange,
+  dotSize,
+  onDotSizeChange,
+}: HypersphereControlsProps) {
   return (
     <div className="space-y-4 p-2">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <SlidersHorizontal size={20} />
-            Manifold Parameters
+            4D Parameters
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -38,32 +38,32 @@ export function CalabiYauControls({
             <Slider
               id="speed-slider"
               min={0}
-              max={2}
+              max={5}
               step={0.1}
               value={[animationSpeed]}
               onValueChange={(value) => onAnimationSpeedChange(value[0])}
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="param-a-slider">Parameter A: {paramA.toFixed(2)}</Label>
+            <Label htmlFor="density-slider">Dot Density: {dotDensity.toLocaleString()}</Label>
             <Slider
-              id="param-a-slider"
-              min={0.1}
-              max={2.0}
-              step={0.05}
-              value={[paramA]}
-              onValueChange={(value) => onParamAChange(value[0])}
+              id="density-slider"
+              min={1000}
+              max={50000}
+              step={1000}
+              value={[dotDensity]}
+              onValueChange={(value) => onDotDensityChange(value[0])}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="param-b-slider">Parameter B: {paramB.toFixed(2)}</Label>
+           <div className="space-y-2">
+            <Label htmlFor="dot-size-slider">Dot Size: {dotSize.toFixed(3)}</Label>
             <Slider
-              id="param-b-slider"
-              min={0.1}
-              max={2.0}
-              step={0.05}
-              value={[paramB]}
-              onValueChange={(value) => onParamBChange(value[0])}
+              id="dot-size-slider"
+              min={0.005}
+              max={0.05}
+              step={0.001}
+              value={[dotSize]}
+              onValueChange={(value) => onDotSizeChange(value[0])}
             />
           </div>
         </CardContent>
@@ -71,13 +71,13 @@ export function CalabiYauControls({
       <Card>
         <CardHeader>
              <CardTitle className="flex items-center gap-2 text-lg">
-                <BrainCircuit size={20} />
+                <Globe size={20} />
                 About
             </CardTitle>
         </CardHeader>
         <CardContent>
            <p className="text-xs text-muted-foreground">
-            Calabi-Yau manifolds are complex, multi-dimensional shapes proposed by string theory to be the form of extra dimensions of the universe, curled up at a subatomic scale. This is a 3D artistic representation.
+            A hypersphere (or 3-sphere) is a four-dimensional shape. This is a stereographic projection of it into 3D space, which makes it appear to turn itself inside out as it rotates through the 4th dimension.
           </p>
         </CardContent>
       </Card>

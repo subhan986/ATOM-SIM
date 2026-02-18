@@ -14,8 +14,8 @@ import {
 import { Controls } from '@/components/controls';
 import { TesseractControls } from '@/components/mobius-controls';
 import { KleinBottleControls } from '@/components/klein-bottle-controls';
-import { PenroseControls } from '@/components/penrose-controls';
-import { Atom, Box, Droplet, Puzzle } from 'lucide-react';
+import { HypersphereControls } from '@/components/hypersphere-controls';
+import { Atom, Box, Droplet, Globe } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -55,13 +55,13 @@ const KleinBottleViewer = dynamic(() => import('@/components/klein-bottle-viewer
     ),
 });
 
-const PenroseViewer = dynamic(() => import('@/components/penrose-viewer'), {
+const HypersphereViewer = dynamic(() => import('@/components/hypersphere-viewer'), {
     ssr: false,
     loading: () => (
       <div className="flex-1 flex items-center justify-center bg-background/50">
         <div className="text-center space-y-4">
-          <p className="text-lg font-medium text-muted-foreground">Loading Illusion...</p>
-          <Skeleton className="w-64 h-64 rounded-md" />
+          <p className="text-lg font-medium text-muted-foreground">Loading Hypersphere...</p>
+          <Skeleton className="w-64 h-64 rounded-full" />
         </div>
       </div>
     ),
@@ -87,8 +87,10 @@ export default function Home() {
   // Klein bottle states
   const [kleinAnimationSpeed, setKleinAnimationSpeed] = useState(0.5);
 
-  // Penrose states
-  const [penroseAnimationSpeed, setPenroseAnimationSpeed] = useState(0.5);
+  // Hypersphere states
+  const [hypersphereAnimationSpeed, setHypersphereAnimationSpeed] = useState(1.0);
+  const [hypersphereDotDensity, setHypersphereDotDensity] = useState(20000);
+  const [hypersphereDotSize, setHypersphereDotSize] = useState(0.015);
 
 
   const handleNChange = (newN: number) => {
@@ -117,21 +119,21 @@ export default function Home() {
     quantum: 'Interactive Quantum Simulator',
     tesseract: 'Tesseract Simulator',
     klein: 'Klein Bottle Explorer',
-    penrose: 'Penrose Triangle Illusion',
+    hypersphere: 'Hypersphere Projection',
   };
 
   const sidebarTitles: { [key: string]: string } = {
     quantum: 'QuantumOrbitals 3D',
     tesseract: '4D Explorer',
     klein: 'Non-Orientable',
-    penrose: 'Impossible Objects',
+    hypersphere: '4D Sphere',
   };
 
   const icons: { [key: string]: React.ReactNode } = {
     quantum: <Atom className="text-primary" />,
     tesseract: <Box className="text-primary" />,
     klein: <Droplet className="text-primary" />,
-    penrose: <Puzzle className="text-primary" />,
+    hypersphere: <Globe className="text-primary" />,
   }
 
   return (
@@ -175,10 +177,14 @@ export default function Home() {
                 animationSpeed={kleinAnimationSpeed}
                 onAnimationSpeedChange={setKleinAnimationSpeed}
             />
-        ) : simulationMode === 'penrose' ? (
-            <PenroseControls
-                animationSpeed={penroseAnimationSpeed}
-                onAnimationSpeedChange={setPenroseAnimationSpeed}
+        ) : simulationMode === 'hypersphere' ? (
+            <HypersphereControls
+                animationSpeed={hypersphereAnimationSpeed}
+                onAnimationSpeedChange={setHypersphereAnimationSpeed}
+                dotDensity={hypersphereDotDensity}
+                onDotDensityChange={setHypersphereDotDensity}
+                dotSize={hypersphereDotSize}
+                onDotSizeChange={setHypersphereDotSize}
             />
         ) : null}
         </SidebarContent>
@@ -203,7 +209,7 @@ export default function Home() {
                 <SelectItem value="quantum">Quantum Orbitals</SelectItem>
                 <SelectItem value="tesseract">Tesseract</SelectItem>
                 <SelectItem value="klein">Klein Bottle</SelectItem>
-                <SelectItem value="penrose">Penrose Triangle</SelectItem>
+                <SelectItem value="hypersphere">Hypersphere</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -230,10 +236,12 @@ export default function Home() {
                 animationSpeed={kleinAnimationSpeed}
                 key={`${kleinAnimationSpeed}`}
             />
-        ) : simulationMode === 'penrose' ? (
-            <PenroseViewer
-                animationSpeed={penroseAnimationSpeed}
-                key={`${penroseAnimationSpeed}`}
+        ) : simulationMode === 'hypersphere' ? (
+            <HypersphereViewer
+                animationSpeed={hypersphereAnimationSpeed}
+                dotDensity={hypersphereDotDensity}
+                dotSize={hypersphereDotSize}
+                key={`${hypersphereAnimationSpeed}-${hypersphereDotDensity}-${hypersphereDotSize}`}
             />
         ) : null}
       </SidebarInset>
